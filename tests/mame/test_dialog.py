@@ -17,7 +17,22 @@ def test_dialogs(com, variant):
     com.key("enter")
     s4 = com.snap(com.wait("LONGER"), "three_lines")
     com.key("enter")
-    rows = com.finish()
+    # text exactly at POFO_DIALOG_TEXT_MAX, empty title, 3 lines
+    s5 = com.snap(com.wait("0123456789"), "limit_message")
+    com.key("enter")
+    # over the limit: nothing drawn
+    s6 = com.snap(com.wait("FAILS"), "over_limit")
+    com.key("enter")
+    # error dialog at the limit, 3 lines; blocks until a key
+    s7 = com.snap(com.wait("0123456789"), "limit_error")
+    com.key("enter")
+    rows = com.finish(check_begin=False)   # output scrolls BEGIN off
+    assert box_extent(s5, 1, 2) == (5, 36)
+    assert box_extent(s6, 1, 2) is None
+    assert all(s6.raw_row(r)[2:38] == b" " * 36 for r in range(1, 6))
+    assert box_extent(s7, 1, 2) == (5, 36)
+    r = [r for r in rows if r.startswith("R ")][0].split()[1:]
+    assert r == ["0", "-1", "-1", "-1", "0"]
     # drawn boxes: title sits inside the top border, so a one-line message
     # is 3 rows tall
     assert box_extent(s1, 1, 2) == (3, 10)

@@ -21,6 +21,9 @@ BOOT_SETTLE = float(os.getenv("BOOT_SETTLE", "1.0"))
 MAME_TIMEOUT = int(os.getenv("MAME_TIMEOUT", "240"))
 CARD_ID_FILE = os.getenv("CARD_ID_FILE", os.path.join(HERE, "build", "card_id"))
 KEEP_RUN = os.getenv("KEEP_RUN", "0") == "1"
+# Optional: a MAME build with the smartcable expansion device. When set, the
+# session runs that binary with `-exp smartcable` (enables test_smartcable.py).
+MAME_SMARTCABLE = os.getenv("POFO_MAME_SMARTCABLE")
 
 
 @pytest.fixture(scope="session")
@@ -37,7 +40,10 @@ def run_dir():
 
 @pytest.fixture(scope="session")
 def mame_ctl(run_dir):
-    cmd = build_mame_cmd(MAME, MAME_ROMPATH, run_dir)
+    if MAME_SMARTCABLE:
+        cmd = build_mame_cmd(MAME_SMARTCABLE, MAME_ROMPATH, run_dir, ["-exp", "smartcable"])
+    else:
+        cmd = build_mame_cmd(MAME, MAME_ROMPATH, run_dir)
     proc = start_mame(cmd, os.path.join(run_dir, "cmd"), cwd=run_dir)
     ctl = MameCtl(os.path.join(run_dir, "cmd"), proc.stdout,
                   log_path=os.path.join(run_dir, "console.log"))

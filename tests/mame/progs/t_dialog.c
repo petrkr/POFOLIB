@@ -1,4 +1,6 @@
-/* Message dialog (title+text), error dialog (no title), two-line text.
+/* Message dialog (title+text), error dialog (no title), two-line text,
+   and the POFO_DIALOG_TEXT_MAX (96) boundary: strlen(title)+strlen(text)
+   <= 93 is drawn, one more returns POFO_NO_MEMORY (nothing drawn).
    Each is shown at (1,2); screen rows 1..6 are saved/restored around it.
    Prints the pofo_dialog_extent() of each as "En row col". */
 #include "t_util.h"
@@ -6,6 +8,11 @@
 
 unsigned char area[T_AREA_SIZE];
 unsigned int e1, e2, e3, e4;
+int r5, r6, r7, r8, r9;
+/* 3 lines of 30, 30, 31 chars: 93 chars incl. the two newlines */
+#define S10 "0123456789"
+#define T93 S10 S10 S10 "\n" S10 S10 S10 "\n" S10 S10 S10 "0"
+#define T94 T93 "x"
 #define TL POFO_COORD(1, 2)
 #define TL3 POFO_COORD(1, 14)   /* elsewhere: shows whether the error dialog erased itself */
 
@@ -30,6 +37,22 @@ int main()
     t_getkey();
     pofo_screen_restore(T_AREA_TL, T_AREA_BR, area);
 
+    r5 = pofo_message_dialog(TL, T93, "");      /* exactly at the limit */
+    t_getkey();
+    pofo_screen_restore(T_AREA_TL, T_AREA_BR, area);
+
+    r6 = pofo_message_dialog(TL, T94, "");      /* one over */
+    r7 = pofo_message_dialog(TL, T93, "T");     /* title makes it one over */
+    r8 = pofo_error_dialog(TL, T94);            /* one over: returns at once */
+    pofo_gotoxy(0, 7);
+    tiny_con_puts("FAILS");
+    t_getkey();
+    pofo_gotoxy(0, 7);
+    tiny_con_puts("     ");
+
+    r9 = pofo_error_dialog(TL, T93);            /* at the limit, 3 lines */
+    pofo_screen_restore(T_AREA_TL, T_AREA_BR, area);
+
     pofo_gotoxy(0, 1);
     tiny_fmt(t_line, "E1 %u %u\r\n", POFO_COORD_ROW(e1), POFO_COORD_COL(e1));
     tiny_con_puts(t_line);
@@ -38,6 +61,8 @@ int main()
     tiny_fmt(t_line, "E3 %u %u\r\n", POFO_COORD_ROW(e3), POFO_COORD_COL(e3));
     tiny_con_puts(t_line);
     tiny_fmt(t_line, "E4 %u %u\r\n", POFO_COORD_ROW(e4), POFO_COORD_COL(e4));
+    tiny_con_puts(t_line);
+    tiny_fmt(t_line, "R %d %d %d %d %d\r\n", r5, r6, r7, r8, r9);
     tiny_con_puts(t_line);
     return 0;
 }

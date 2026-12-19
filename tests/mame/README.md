@@ -20,6 +20,18 @@ Every program is built and tested in both calling conventions (`DEF`, `CC`).
 Results and artifacts: `build/run/<stamp>/` (`artifacts/<test>/`,
 `console.log`). `~/.mame` is never touched.
 
+## Smartcable tests (optional)
+
+`test_smartcable.py` needs a MAME build with the smartcable expansion device
+(TCP 127.0.0.1:9997). Set `POFO_MAME_SMARTCABLE=<path to that mame binary>`:
+the session then runs that binary with `-exp smartcable` (everything else as
+usual). Unset, the tests are skipped and the stock `MAME` is used.
+
+    POFO_MAME_SMARTCABLE=/path/to/mame make -C tests mame
+    POFO_MAME_SMARTCABLE=/path/to/mame PYTEST_ARGS="-k smartcable" make -C tests/mame test
+
+`smartcable_peer.py` is the host side (block framing, Port C watching).
+
 ## Layout
 
 - `harness/` generic MAME control (kept separable):
