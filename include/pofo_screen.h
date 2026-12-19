@@ -3,6 +3,7 @@
 
 #include "pofo.h"
 
+/* Like DOS CLS: clears the 40x8 screen and homes the cursor to 0,0. */
 void pofo_clear_screen();
 
 /* Portfolio INT 61h/AH=0Fh cursor mode. Returns the previous mode, or
