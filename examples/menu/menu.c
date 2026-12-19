@@ -17,8 +17,6 @@
 #define LEVELS 2
 #define SAVE_MAX 100
 #define MENU_ROWS 6     /* visible height limit incl. borders, fits 40x8 */
-/* DOUBLE = interactive (SINGLE would only draw and return at once). */
-#define MENU_TYPE_DEPTH ((MENU_ROWS << 3) | POFO_BOX_DOUBLE)
 
 struct level {
     unsigned int top_left;
@@ -78,7 +76,7 @@ int main()
             lv->shown = 1;
         }
         r = pofo_menu_show(lv->top_left, lv->text, 0, lv->top_line,
-                           lv->selected, MENU_TYPE_DEPTH);
+                           lv->selected, MENU_ROWS);
         if (r == -1) {                  /* ESC: back one level */
             pop(lv);
             if (depth == 0)
