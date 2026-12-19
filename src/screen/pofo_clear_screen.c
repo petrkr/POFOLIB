@@ -3,8 +3,7 @@
 void pofo_clear_screen()
 {
 #asm
-    mov ah,#$06
-    xor al,al
+    mov ax,#$0600
     mov bh,#$07
     xor cx,cx
     mov dx,#$0727

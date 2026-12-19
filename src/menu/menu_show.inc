@@ -51,12 +51,11 @@ _pofo_menu_show:
     dec di
 .menu_es:
     mov es,di
+    mov al,MENU_ROWS[bx]
+    mov cl,#3
+    shl al,cl
     mov ch,MENU_TOP_LINE[bx]
     mov cl,MENU_SELECTED[bx]
-    mov al,MENU_ROWS[bx]
-    shl al,1
-    shl al,1
-    shl al,1
 #if !MENU_DRAW
     inc ax
 #endif

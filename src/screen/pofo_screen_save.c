@@ -1,30 +1,37 @@
 #include "pofo_screen.h"
 
-static unsigned int pofo_screen_top_left;
-static unsigned int pofo_screen_bottom_right;
-static unsigned char *pofo_screen_buffer;
+/* INT 60h/AH=08h Screen Save/Restore. Arguments are read from the stack
+   (top_left from AX under __FIRST_ARG_IN_AX__), so no static copies.
+   DX = top-left, CX = bottom-right, SI = buffer, BX = 0. */
 
-void pofo_screen_save(top_left, bottom_right, buffer)
-unsigned int top_left;
-unsigned int bottom_right;
-unsigned char *buffer;
-{
-    pofo_screen_top_left = top_left;
-    pofo_screen_bottom_right = bottom_right;
-    pofo_screen_buffer = buffer;
+#if __FIRST_ARG_IN_AX__
+#define SCR_BOTTOM 2
+#define SCR_BUFFER 4
+#else
+#define SCR_BOTTOM 4
+#define SCR_BUFFER 6
+#endif
 
 #asm
+    .text
+    export _pofo_screen_save
+_pofo_screen_save:
+    mov bx,sp
+#if __FIRST_ARG_IN_AX__
+    mov dx,ax
+#else
+    mov dx,2[bx]
+#endif
 #if !__CALLER_SAVES__
     push si
 #endif
-    mov cx,_pofo_screen_bottom_right
-    mov dx,_pofo_screen_top_left
-    mov ax,#$0800
+    mov cx,SCR_BOTTOM[bx]
+    mov si,SCR_BUFFER[bx]
+    mov ax,#0x0800
     xor bx,bx
-    mov si,_pofo_screen_buffer
-    int $60
+    int 0x60
 #if !__CALLER_SAVES__
     pop si
 #endif
+    ret
 #endasm
-}
