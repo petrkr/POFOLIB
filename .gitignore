@@ -3,3 +3,5 @@ examples/*/build/
 .venv/
 __pycache__/
 *.pyc
+*.com
+*.COM
