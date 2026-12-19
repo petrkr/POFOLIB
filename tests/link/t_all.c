@@ -30,6 +30,7 @@ int main()
     br = pofo_dialog_extent(POFO_COORD(1, 1), "text", 0);
     pofo_menu_getsize(POFO_COORD(0, 0), "Menu\0a\0b\0\0", 0, &br);
     pofo_menu_show(POFO_COORD(0, 0), "Menu\0a\0b\0\0", 0, 0, 0, 0);
+    pofo_menu_draw(POFO_COORD(0, 0), "Menu\0a\0b\0\0", 0, 0, 0, 0);
     pofo_line_edit(POFO_COORD(1, 1), "T", "P", value, 10, 12, POFO_EDIT_MODE_KEEP_ON_ENTRY,
                    POFO_EDIT_BOX_SINGLE, exit_keys);
 

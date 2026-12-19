@@ -124,16 +124,18 @@ class MameCtl:
             if not any(needle in r for r in rows):
                 raise TimeoutError(f"init: {needle!r} never appeared: {rows}")
             self.tap_key(tag, key)
-        rows = self.wait_text("POFOTEST", timeout)
+        # Read the id only once the prompt is up: the id line is complete
+        # by then (reading it as soon as "POFOTEST" shows can catch it
+        # half-printed).
+        rows = self.wait_text("a>", timeout)
+        if not any(r.startswith("a>") for r in rows):
+            raise TimeoutError(f"init: no a> prompt: {rows}")
         ids = [r.split()[-1] for r in rows if r.startswith("POFOTEST ")]
         if not ids:
             raise TimeoutError(f"init: AUTOEXEC id line never appeared: {rows}")
         if ids[0] != card_id:
             raise RuntimeError(f"card id mismatch: screen {ids[0]!r}, "
                                f"build/card_id {card_id!r} (stale card image?)")
-        rows = self.wait_text("a>", timeout)
-        if not any(r.startswith("a>") for r in rows):
-            raise TimeoutError(f"init: no a> prompt: {rows}")
 
     def type_line(self, text: str) -> None:
         self._helpers()

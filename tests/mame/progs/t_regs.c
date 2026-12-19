@@ -116,6 +116,7 @@ int main()
     CK("draw_box_ex", pofo_draw_box_ex(POFO_COORD(5, 30), POFO_COORD(6, 38), POFO_BOX_DOUBLE, 0));
     CK("screen_restore", pofo_screen_restore(POFO_COORD(5, 30), POFO_COORD(6, 38), sbuf));
     CK("menu_getsize", pofo_menu_getsize(POFO_COORD(1, 2), mtext, 0, &out_br));
+    CK("menu_draw", pofo_menu_draw(POFO_COORD(1, 2), mtext, 0, 0, 0, 0));
     CK("dialog_extent", pofo_dialog_extent(POFO_COORD(1, 2), "hi", "T"));
     CK("gotoxy", pofo_gotoxy(0, 1));
 

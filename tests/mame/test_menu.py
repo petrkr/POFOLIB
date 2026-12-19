@@ -22,7 +22,7 @@ def test_menu(com, keys, expect):
 
 
 def test_menu_single_line_is_draw_only(com):
-    """POFO_BOX_SINGLE: draws a single-line box and returns at once."""
+    """pofo_menu_draw: draws a single-line box and returns at once."""
     com.start("TMENUS")
     shown = com.snap(com.wait("RETURNED"), "single")   # printed after the call
     assert shown.raw_row(1)[2] == 0xDA                 # single-line top-left

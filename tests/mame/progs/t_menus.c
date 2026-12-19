@@ -1,4 +1,4 @@
-/* Single-line menu type (POFO_BOX_SINGLE) is draw-only: pofo_menu_show must
+/* pofo_menu_draw is draw-only (single-line box): it must
    return at once. "RETURNED" is printed right after the call, before the
    key wait, so it is only on screen if the call did not block. */
 #include "t_util.h"
@@ -10,7 +10,7 @@ char mtext[] = "Menu\0One\0Two\0Three\0";
 int main()
 {
     pofo_screen_save(T_AREA_TL, T_AREA_BR, area);
-    pofo_menu_show(POFO_COORD(1, 2), mtext, 0, 0, 0, POFO_BOX_SINGLE);
+    pofo_menu_draw(POFO_COORD(1, 2), mtext, 0, 0, 0, 0);
     pofo_gotoxy(0, 6);
     tiny_con_puts("RETURNED");
     t_getkey();

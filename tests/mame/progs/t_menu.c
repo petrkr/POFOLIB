@@ -11,7 +11,7 @@ int main()
 {
     pofo_screen_save(T_AREA_TL, T_AREA_BR, area);
     pofo_menu_getsize(POFO_COORD(1, 2), mtext, 0, &br);
-    r = pofo_menu_show(POFO_COORD(1, 2), mtext, 0, 0, 0, POFO_BOX_DOUBLE);
+    r = pofo_menu_show(POFO_COORD(1, 2), mtext, 0, 0, 0, 0);
     pofo_screen_restore(T_AREA_TL, T_AREA_BR, area);
     pofo_gotoxy(0, 1);
     if (r == -1)
