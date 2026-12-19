@@ -5,12 +5,17 @@
 
 /* pofo_message_dialog(top_left, text, title): text/title are
    zero-terminated strings; top_left uses POFO_COORD(). '\n' in text
-   separates lines. Returns 0, or POFO_NO_MEMORY. */
+   separates lines. Returns 0, or POFO_NO_MEMORY.
+   Draw-only: returns at once (wait for a key yourself) and does not
+   restore the screen (use pofo_dialog_extent + pofo_screen_save/restore).
+   The ROM leaves the cursor visible (blinking) - turn it off around the
+   dialog with pofo_set_cursor_mode() if it bothers. */
 int pofo_message_dialog();
 
 /* pofo_error_dialog(top_left, text): no title - text is
-   "Line one\nLine two" or a plain sentence. Self-erasing on keypress,
-   no save/restore needed. Returns 0, or POFO_NO_MEMORY. */
+   "Line one\nLine two" or a plain sentence. Blocks until a key, then
+   erases itself (no save/restore needed); the ROM hides the cursor
+   while it is shown. Returns 0, or POFO_NO_MEMORY. */
 int pofo_error_dialog();
 
 /* pofo_dialog_extent(top_left, text, title): bottom_right
