@@ -75,7 +75,9 @@ cmd_structure() {
             [ -z "$bad" ] || die "$o: unexpected exports: $bad"
             ;;
         *)
-            [ "$g" = "T _$b" ] || die "$o exports [$g], expected only: T _$b"
+            # Internal register entries ("__" in the name) may share the object.
+            pub=$(echo "$g" | awk '$2 !~ /__/')
+            [ "$pub" = "T _$b" ] || die "$o exports [$pub], expected only: T _$b (plus __ internals)"
             ;;
         esac
         echo "$b.o" | cut -c1-14 >> "$1/names.tmp"

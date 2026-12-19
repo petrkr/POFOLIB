@@ -1,6 +1,6 @@
 box/pofo_draw_box.o:
 box/pofo_draw_box_ex.o:
-dialog/pofo__dialog_show.o: tiny_str_copy tiny_str_len
+dialog/pofo__dialog_show.o:
 dialog/pofo_dialog_extent.o:
 dialog/pofo_error_dialog.o: pofo__dialog_show
 dialog/pofo_message_dialog.o: pofo__dialog_show
@@ -22,7 +22,7 @@ smartcable/smartcable_send.o: smartcable__call
 smartcable/smartcable_wait_500ms.o: smartcable__call
 tiny/tiny_con_puts.o: tiny_con_write tiny_str_len
 tiny/tiny_con_write.o:
-tiny/tiny_fmt.o: tiny_put_hex2 tiny_put_udec tiny_str_copy
+tiny/tiny_fmt.o: tiny__put_hex2_r tiny__put_udec_r
 tiny/tiny_mem_copy.o:
 tiny/tiny_put_hex2.o:
 tiny/tiny_put_udec.o:
