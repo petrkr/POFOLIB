@@ -1,62 +1,78 @@
-#include "pofo_dialog.h"
 #include "dialog_int.h"
-#include "tiny.h"
 
-static unsigned int pofo_dialog_top_left;
-static unsigned int pofo_dialog_action;
-static char pofo_dialog_text[POFO_DIALOG_TEXT_MAX];
+/*
+ * pofo__dialog_show: shared core of pofo_message_dialog and
+ * pofo_error_dialog (internal, register entry, not callable from C).
+ *
+ *   AX = INT 60h action (0x1200 message / 0x1400 error), AL must be 0
+ *   DX = top_left
+ *   BX = title, or 0 for none
+ *   CX = text
+ *
+ * Builds the ROM's segment list in a static buffer - title\0 only when a
+ * title is given (AH=12h always needs one, even empty; AH=14h has no
+ * title concept), then the text with '\n' turned into the \0 line
+ * separator ('\n' itself isn't a line break to the ROM), then the final
+ * \0 - and runs the INT 60h call. Returns AX = 0, or POFO_NO_MEMORY if
+ * strlen(title) + strlen(text) + 3 > POFO_DIALOG_TEXT_MAX.
+ * Action stays in AH and top_left in DX throughout; BX counts the
+ * characters still allowed.
+ */
 
-/* Shared body of both dialogs. Builds the ROM's segment list in
-   pofo_dialog_text - title\0 only when a title is given (AH=12h always
-   needs one, even empty; AH=14h has no title concept, confirmed by
-   direct test), then the text with '\n' turned into the \0 line
-   separator ('\n' itself isn't a line break to the ROM), then the
-   final \0 - and runs the INT 60h call. Returns 0, or POFO_NO_MEMORY
-   if the texts don't fit. */
-int pofo__dialog_show(action, top_left, title, text)
-unsigned int action;
-unsigned int top_left;
-char *title;
-char *text;
-{
-    char *p;
-    char c;
-    unsigned int length;
-
-    length = tiny_str_len(text) + 3;
-    if (title != 0)
-        length += tiny_str_len(title);
-    if (length > POFO_DIALOG_TEXT_MAX)
-        return POFO_NO_MEMORY;
-
-    p = pofo_dialog_text;
-    if (title != 0)
-        p = tiny_str_copy(p, title) + 1;
-    do {
-        c = *text++;
-        *p++ = (c == '\n') ? 0 : c;
-    } while (c != 0);
-    *p = 0;
-
-    pofo_dialog_action = action;
-    pofo_dialog_top_left = top_left;
+static char dlg_buf[POFO_DIALOG_TEXT_MAX];
 
 #asm
+    .text
+    export _pofo__dialog_show
+_pofo__dialog_show:
 #if !__CALLER_SAVES__
     push si
     push di
 #endif
-    mov ax,_pofo_dialog_action
+    push ds
+    pop es
+    cld
+    mov di,#_dlg_buf
+    mov si,bx
+    mov bx,#POFO_DIALOG_TEXT_MAX-3
+    test si,si
+    jz .dlg_text
+.dlg_title:
+    lodsb
+    stosb
+    test al,al
+    jz .dlg_text
+    dec bx
+    jns .dlg_title
+    jmp .dlg_full
+.dlg_text:
+    mov si,cx
+.dlg_line:
+    lodsb
+    test al,al
+    jz .dlg_end
+    cmp al,#10
+    jne .dlg_put
+    xor al,al
+.dlg_put:
+    stosb
+    dec bx
+    jns .dlg_line
+.dlg_full:
+    mov ax,#-1
+    jmp .dlg_out
+.dlg_end:
+    stosb
+    stosb
     xor bx,bx
     mov cx,#1
-    mov dx,_pofo_dialog_top_left
-    mov si,#_pofo_dialog_text
+    mov si,#_dlg_buf
     int 0x60
+    xor ax,ax
+.dlg_out:
 #if !__CALLER_SAVES__
     pop di
     pop si
 #endif
+    ret
 #endasm
-
-    return 0;
-}

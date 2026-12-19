@@ -5,7 +5,8 @@
 
 /* pofo_message_dialog(top_left, text, title): text/title are
    zero-terminated strings; top_left uses POFO_COORD(). '\n' in text
-   separates lines. Returns 0, or POFO_NO_MEMORY.
+   separates lines. title must not be 0 (use "" for an empty title).
+   Returns 0, or POFO_NO_MEMORY.
    Draw-only: returns at once (wait for a key yourself) and does not
    restore the screen (use pofo_dialog_extent + pofo_screen_save/restore).
    The ROM leaves the cursor visible (blinking) - turn it off around the

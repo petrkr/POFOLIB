@@ -28,10 +28,12 @@ void tiny_con_puts();
 /* Tiny sprintf: tiny_fmt(out, format, ...). Conversions: %s string,
    %u unsigned int, %d signed int, %x byte as two uppercase hex digits,
    %i IPv4 dotted quad from an unsigned char[4]. Writes the terminator
-   and returns a pointer to it. */
+   and returns a pointer to it. Every argument must be one int-sized
+   word: a decimal constant above 32767 is a long in C (4 bytes) and
+   shifts the following arguments - cast it, e.g. (unsigned)65535. */
 char *tiny_fmt();
 
-/* Division-free number formatting: tiny_put_hex2(out, value),
+/* Number formatting (uses the 8086 DIV, no libc helper): tiny_put_hex2(out, value),
    tiny_put_udec(out, value). Both write into out (no terminator) and
    return the position past the last digit. Hex is a byte as two
    uppercase digits; decimal is unsigned without leading zeros. */
