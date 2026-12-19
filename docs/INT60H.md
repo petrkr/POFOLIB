@@ -236,5 +236,4 @@ Input: BH = video page number, DX = top left of box, CX = must be
 Output: none.
 Displays DS:SI text in a double-line box; first line is the title. Blocks
 until a keypress, then the ROM erases it itself and restores what was
-underneath (confirmed by direct test, see pofo_error_dialog / show_error
-in ccode/pftc.c) - unlike AH=12h, no manual save/restore needed.
+underneath (confirmed by direct test, see pofo_error_dialog) - unlike AH=12h, no manual save/restore needed.

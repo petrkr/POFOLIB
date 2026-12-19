@@ -81,8 +81,7 @@ presses. See the table in `tests/mame/README.md` for the current programs.
 
 ### Why not `-console` / FIFOs
 
-POFOSCAB drives `mame -console` over FIFOs. That was tried first here and
-dropped: MAME's console plugin intermittently loses a command. The console
+Driving `mame -console` over stdin/FIFOs is not reliable: MAME's console plugin intermittently loses a command. The console
 echoes the line, then logs
 
 ```

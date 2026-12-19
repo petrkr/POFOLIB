@@ -1,12 +1,12 @@
 -- Command server for the generic MAME harness (-autoboot_script).
 --
--- Replaces MAME's `-console` stdin protocol, whose console plugin
+-- Used instead of MAME's `-console` stdin protocol, whose console plugin
 -- intermittently fails with "[LUA ERROR] in thread: return value must be
 -- string" right after reading a line - the line is then silently dropped
 -- and the caller waits forever. Here the harness writes numbered files
 -- cmd_1.lua, cmd_2.lua, ... (atomic rename) into $MAMECTL_DIR; each is run
 -- once, in order, from a periodic callback (emu.wait works inside, like in
--- the console). Replies go to stdout (print), as before.
+-- the console). Replies go to stdout (print).
 local dir = os.getenv("MAMECTL_DIR")
 local hdir = debug.getinfo(1, "S").source:match("@(.*/)")
 local h = dofile(hdir .. "helpers.lua")

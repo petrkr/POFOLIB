@@ -22,6 +22,6 @@ Results and artifacts: `build/run/<stamp>/` (`artifacts/<test>/`,
 
 ## Layout
 
-- `harness/` generic MAME control (copied from POFOSCAB, kept separable):
+- `harness/` generic MAME control (kept separable):
   `mamectl.py`, `lua/server.lua`, `lua/helpers.lua`
 - `conftest.py`, `vram.py`, `test_*.py`, `progs/`, `Makefile`: POFOLIB-specific

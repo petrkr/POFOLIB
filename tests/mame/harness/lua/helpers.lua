@@ -1,7 +1,6 @@
--- Copied from POFOSCAB tests/lua/helpers.lua ; generic MAME harness
--- (smartcable/PFTD/file-server specifics dropped, text-entry helper added).
+-- Generic MAME harness helpers for the Atari Portfolio.
 --
--- Loaded into MAME's -console Lua via dofile() by harness/mamectl.py.
+-- Loaded via dofile() by lua/server.lua (the -autoboot_script).
 -- Keyboard matrix ioport tags are ":keyboard:Yn" (older forks) or ":Yn"
 -- (newer); find_field() tries both.
 

@@ -1,8 +1,7 @@
 """Generic MAME harness for Atari Portfolio tests.
 
-Parts copied from POFOSCAB tests/conftest.py (MameCtl, Artifacts); generic
-MAME harness. Differences: pytest starts MAME itself (one instance per
-session) and talks to it over pipes instead of externally created FIFOs.
+pytest starts MAME itself (one instance per session) and controls it via
+the Lua command server (lua/server.lua).
 """
 
 import os
