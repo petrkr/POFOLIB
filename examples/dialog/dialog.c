@@ -5,6 +5,15 @@
    Modules: screen, dialog (tiny is pulled in automatically). */
 #include "pofo_screen.h"
 #include "pofo_dialog.h"
+#include "tiny.h"
+
+static void wait_key()
+{
+#asm
+    mov ah,#8
+    int $21
+#endasm
+}
 
 char save[320];                 /* 40x8 screen, 1 byte per cell */
 
@@ -15,14 +24,20 @@ int main()
 
     top_left = POFO_COORD(2, 6);
     pofo_clear_screen();
+    tiny_con_puts("dialog: message, then error");
+    pofo_gotoxy(0, 6);
+    tiny_con_puts("press a key");
 
     bottom_right = pofo_dialog_extent(top_left, "Saved the\nscreen first.", "Info");
     if (POFO_SCREEN_SIZE(top_left, bottom_right) > sizeof(save))
         return 1;
     pofo_screen_save(top_left, bottom_right, save);
     pofo_message_dialog(top_left, "Saved the\nscreen first.", "Info");
+    wait_key();
     pofo_screen_restore(top_left, bottom_right, save);
 
-    pofo_error_dialog(top_left, "Something\nfailed");
+    pofo_error_dialog(top_left, "Something\nfailed");  /* waits for a key */
+    pofo_gotoxy(0, 6);
+    tiny_con_puts("dialogs closed");
     return 0;
 }

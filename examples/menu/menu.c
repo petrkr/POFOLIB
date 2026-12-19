@@ -31,7 +31,7 @@ struct level {
 };
 
 static struct level stack[LEVELS];
-static char out[48];
+static char out[48] = "picked: nothing (ESC)";
 
 static char *main_menu = "Main\0File\0Tools\0Quit\0\0";
 static char *file_menu = "File\0Open\0Save\0\0";
@@ -65,8 +65,9 @@ int main()
     struct level *lv;
 
     pofo_clear_screen();
+    tiny_con_puts("menu: two levels, ESC = back");
     depth = 0;
-    push(&stack[0], POFO_COORD(0, 0), main_menu);
+    push(&stack[0], POFO_COORD(1, 0), main_menu);
 
     for (;;) {
         lv = &stack[depth];
@@ -89,12 +90,12 @@ int main()
         lv->selected = POFO_LOW_BYTE(r);
 
         if (depth == 0 && lv->selected < 2) {   /* open a submenu */
-            push(&stack[1], POFO_COORD(1, 8),
+            push(&stack[1], POFO_COORD(2, 8),
                  lv->selected == 0 ? file_menu : tools_menu);
             depth = 1;
             continue;
         }
-        tiny_fmt(out, "level %d item %d\r\n", depth, lv->selected);
+        tiny_fmt(out, "picked: level %d item %d", depth, lv->selected);
         break;
     }
 
@@ -103,6 +104,7 @@ int main()
             pop(&stack[depth]);
         depth--;
     }
+    pofo_gotoxy(0, 6);
     tiny_con_puts(out);
     return 0;
 }

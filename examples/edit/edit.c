@@ -44,16 +44,19 @@ int main()
     int key;
 
     pofo_clear_screen();
+    tiny_con_puts("edit: pofo_line_edit (IPv4)");
     do {
-        key = pofo_line_edit(POFO_COORD(2, 4), "IPv4", "Address:", value, 15, 30,
+        key = pofo_line_edit(POFO_COORD(1, 0), "IPv4", "Address:", value, 15, 30,
                              POFO_EDIT_MODE_KEEP_ON_ENTRY, POFO_EDIT_BOX_DOUBLE,
                              exit_keys);
-        if (key == 0x001B)
+        if (key == 0x001B) {
+            pofo_clear_screen();
             return 0;
+        }
     } while (!parse_ipv4(value, addr));
 
-    pofo_clear_screen();
-    tiny_fmt(out, "Parsed: %i\r\n", addr);
+    pofo_gotoxy(0, 5);
+    tiny_fmt(out, "Parsed: %i", addr);
     tiny_con_puts(out);
     return 0;
 }

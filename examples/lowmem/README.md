@@ -2,7 +2,7 @@
 
 Same kind of program as the other examples, started by its own
 `start.c` instead of the libdos startup. Built with `-C-c -C-f` and
-linked with `-x`. Not run-tested (no emulator available when written).
+linked with `-x`. Run-tested in MAME (pofo driver).
 
 ## What start.c does
 
@@ -48,7 +48,7 @@ functions cannot be called anyway.
 
 ## Size
 
-Same `lowmem.c`, same library (`-O -C-c -C-f`, modules screen+tiny):
+Measured with the earlier, smaller `lowmem.c` (current one: 1044 B, it also prints SP/DS/CS). Same source, same library (`-O -C-c -C-f`, modules screen+tiny):
 
 | startup                        | .COM bytes |
 |--------------------------------|-----------:|

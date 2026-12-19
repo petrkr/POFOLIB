@@ -3,7 +3,7 @@ include ../../pofo.mk
 .DEFAULT_GOAL := box.com
 
 FLAGS := -0 -Md -O
-$(eval $(call pofo_lib,LIB,build,$(FLAGS),screen box))
+$(eval $(call pofo_lib,LIB,build,$(FLAGS),screen box tiny))
 
 box.com: box.c $(LIB)
 	$(BCC) $(FLAGS) -I$(POFO_INC) -o $@ box.c $(LIB)
