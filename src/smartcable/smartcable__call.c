@@ -17,6 +17,15 @@ unsigned int size;
     smartcable_buffer = buffer;
     smartcable_size = size;
 
+    /* INT 61h may clobber SI/DI. The default convention's prologue saves
+       them; with caller-saves the bcc DOS startup still needs SI intact
+       after main returns, so save them here. */
+#if __CALLER_SAVES__
+#asm
+    push si
+    push di
+#endasm
+#endif
 #asm
     push ds
     mov ax,_smartcable_action
@@ -27,6 +36,12 @@ unsigned int size;
     mov _smartcable_status,dl
     mov _smartcable__count,cx
 #endasm
+#if __CALLER_SAVES__
+#asm
+    pop di
+    pop si
+#endasm
+#endif
 
     return smartcable_status;
 }
