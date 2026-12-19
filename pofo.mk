@@ -52,13 +52,16 @@
 # - ar86 truncates member names to 14 characters; all current members
 #   stay unique after truncation, keep that in mind for new files.
 #
-# Variables: BCC (default bcc), AR86 (default ar86), POFO_DIR, POFO_INC.
+# Variables: BCC (default bcc), AR86 (default ar86), POFO_DIR, POFO_INC,
+# POFO_VERSION ("M.m.p" from include/pofo.h, read-only).
 
 BCC ?= bcc
 AR86 ?= ar86
 
 POFO_DIR := $(patsubst %/,%,$(dir $(lastword $(MAKEFILE_LIST))))
 POFO_INC := $(POFO_DIR)/include
+# Library version "M.m.p", parsed from include/pofo.h.
+POFO_VERSION := $(shell sed -n 's/^\#define POFO_VERSION_\(MAJOR\|MINOR\|PATCH\) \([0-9]*\).*/\2/p' $(POFO_INC)/pofo.h | paste -sd.)
 POFO_ALL_MODULES := screen box dialog menu edit tiny smartcable
 POFO_MODULES ?= $(POFO_ALL_MODULES)
 POFO_HDRS := $(wildcard $(POFO_DIR)/include/*.h) $(wildcard $(POFO_DIR)/src/*/*.h)

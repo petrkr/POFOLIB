@@ -6,6 +6,14 @@
    functions are declared in pofo_screen.h, pofo_box.h, pofo_dialog.h,
    pofo_menu.h and pofo_edit.h. */
 
+/* Library version (semver), the single source of truth; pofo.mk reads
+   it into $(POFO_VERSION). POFO_VERSION is 0xMMmmpp for #if checks,
+   e.g. #if POFO_VERSION < 0x000100 / #error ... / #endif. */
+#define POFO_VERSION_MAJOR 0
+#define POFO_VERSION_MINOR 0
+#define POFO_VERSION_PATCH 1
+#define POFO_VERSION 0x000001L
+
 /* Generic split of a packed 16-bit value into its two bytes - several
    INT 60h calls pack unrelated things into AH/AL or CH/CL (a screen
    row+col, a menu's top_line+selected item, ...); this is the one
