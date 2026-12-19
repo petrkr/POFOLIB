@@ -14,23 +14,26 @@
    auto-restore the screen underneath (see docs/INT60H.md). */
 unsigned int pofo_menu_getsize();
 
-/* INT 60h/AH=0Fh Menu Handling:
-   pofo_menu_show(top_left, text, defaults, top_line, selected,
-   type_depth). text/defaults as in pofo_menu_getsize.
-   type_depth: AL bits 0-2 = box type, bits 3-7 = visible-height limit
-   in rows including borders (0 = no limit - overflows past the display
-   on the native 40x8 mode, see docs/INT60H.md; always set an explicit
-   limit there).
-   - POFO_BOX_DOUBLE: interactive. Blocks until ESC or an item is
-     picked; returns -1 on ESC, else POFO_COORD(top_line,
-     selected_item). Afterwards the ROM leaves the menu box on screen,
-     redrawn single-line ("inactive") - caller is responsible for pofo_screen_save/restore,
-     same as pofo_message_dialog, and for any submenu/nesting flow (the
-     ROM has none of its own).
-   - POFO_BOX_SINGLE: draw-only. Draws the menu as a single-line box
-     and returns at once, AX is meaningless. Useful to redraw a menu
-     (e.g. a parent menu after restoring a screen area) in its inactive
-     look; the ROM itself leaves a menu in this look after a pick. */
+/* INT 60h/AH=0Fh Menu Handling, interactive (double-line box):
+   pofo_menu_show(top_left, text, defaults, top_line, selected, rows).
+   text/defaults as in pofo_menu_getsize; top_line/selected is the
+   initial scroll position and highlighted item. rows (0-31) limits the
+   visible height in rows including borders; 0 = no limit, which
+   overflows past the display on the native 40x8 mode (see
+   docs/INT60H.md) - always set a limit there.
+   Blocks until ESC or an item is picked; returns -1 on ESC, else
+   POFO_COORD(top_line, selected_item). Afterwards the ROM leaves the
+   menu box on screen, redrawn single-line ("inactive") - caller is
+   responsible for pofo_screen_save/restore, same as
+   pofo_message_dialog, and for any submenu/nesting flow (the ROM has
+   none of its own). */
 int pofo_menu_show();
+
+/* Same call, draw-only (single-line box): pofo_menu_draw(top_left,
+   text, defaults, top_line, selected, rows) draws the menu in its
+   inactive look and returns at once. Useful to redraw a parent menu
+   after restoring a screen area. A separate object from
+   pofo_menu_show, so it costs nothing unless called. */
+void pofo_menu_draw();
 
 #endif

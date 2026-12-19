@@ -8,7 +8,8 @@
 void pofo_draw_box();
 
 /* INT 60h/AH=09h Draw Box with an explicit style (enum pofo_box_style)
-   and video page: pofo_draw_box_ex(top, bottom, style, page). */
+   and video page: pofo_draw_box_ex(top, bottom, style, page).
+   Separate object from pofo_draw_box, so each costs only when called. */
 void pofo_draw_box_ex();
 
 #endif

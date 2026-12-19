@@ -1,47 +1,56 @@
 #include "pofo_menu.h"
 
-static unsigned int pofo_menu_top_left;
-static unsigned int pofo_menu_bottom_right;
-static char *pofo_menu_text;
-static char *pofo_menu_defaults;
-static unsigned int pofo_menu_bytes;
+/*
+ * pofo_menu_getsize: INT 60h/AH=10h, returns size in bytes (BX) and the
+ * bottom-right corner (CX, stored to *bottom_right_out).
+ *
+ * Arguments are read straight from the stack; no static copies. The out
+ * pointer is pushed before the INT because the ROM returns in BX/CX.
+ */
 
-unsigned int pofo_menu_getsize(top_left, text, defaults, bottom_right_out)
-unsigned int top_left;
-char *text;
-char *defaults;
-unsigned int *bottom_right_out;
-{
-    pofo_menu_top_left = top_left;
-    pofo_menu_text = text;
-    pofo_menu_defaults = defaults;
+#if __FIRST_ARG_IN_AX__
+#define GETSIZE_TEXT 2
+#define GETSIZE_DEFAULTS 4
+#define GETSIZE_OUT 6
+#else
+#define GETSIZE_TEXT 4
+#define GETSIZE_DEFAULTS 6
+#define GETSIZE_OUT 8
+#endif
 
 #asm
+    .text
+    export _pofo_menu_getsize
+_pofo_menu_getsize:
+    mov bx,sp
+#if __FIRST_ARG_IN_AX__
+    mov dx,ax
+#else
+    mov dx,2[bx]
+#endif
 #if !__CALLER_SAVES__
     push si
     push di
 #endif
     push es
+    push GETSIZE_OUT[bx]
+    mov si,GETSIZE_TEXT[bx]
+    mov di,GETSIZE_DEFAULTS[bx]
+    test di,di
+    jnz .getsize_es
+    dec di
+.getsize_es:
+    mov es,di
     mov ax,#0x1000
     xor bx,bx
-    mov dx,_pofo_menu_top_left
-    mov si,_pofo_menu_text
-    mov di,_pofo_menu_defaults
-    or di,di
-    jnz .getsize_have_defaults
-    mov di,#0xFFFF
-.getsize_have_defaults:
-    mov es,di
     int 0x60
-    mov _pofo_menu_bytes,bx
-    mov _pofo_menu_bottom_right,cx
+    mov ax,bx
+    pop bx
+    mov [bx],cx
     pop es
 #if !__CALLER_SAVES__
     pop di
     pop si
 #endif
+    ret
 #endasm
-
-    *bottom_right_out = pofo_menu_bottom_right;
-    return pofo_menu_bytes;
-}

@@ -33,8 +33,6 @@
     ((unsigned int)(POFO_COORD_COL(bottom_right) - POFO_COORD_COL(top_left) + 1) * \
      (unsigned int)(POFO_COORD_ROW(bottom_right) - POFO_COORD_ROW(top_left) + 1))
 
-/* For pofo_menu_show the style is the menu type instead: DOUBLE =
-   interactive, SINGLE = draw-only (returns at once), see pofo_menu.h. */
 enum pofo_box_style {
     POFO_BOX_SINGLE,
     POFO_BOX_DOUBLE

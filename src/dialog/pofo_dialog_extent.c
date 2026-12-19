@@ -11,8 +11,8 @@
    "row + lines + 1" and "col + width + 3" are plain additions to it
    (0x0203 up front, 0x0100 per '\n', width at the end). Only AX, BX, CX
    and DX are used, so no register saving in either convention; the
-   arguments are read from the stack, with top_left already in AX under
-   __FIRST_ARG_IN_AX__. */
+   arguments are read from the stack (no static copies), with top_left
+   already in AX under __FIRST_ARG_IN_AX__. The strings are DS data, scanned via BX. */
 #asm
     .text
     export _pofo_dialog_extent
