@@ -1,0 +1,52 @@
+/* Calls every public function once; link-only, never run. */
+#include "pofo_screen.h"
+#include "pofo_box.h"
+#include "pofo_dialog.h"
+#include "pofo_menu.h"
+#include "pofo_edit.h"
+#include "tiny.h"
+#include "smartcable.h"
+
+char buf[64];
+char save[200];
+char value[16];
+unsigned int exit_keys[2];
+unsigned char io[8];
+unsigned int n;
+
+int main()
+{
+    unsigned int br;
+
+    pofo_clear_screen();
+    pofo_set_cursor_mode(POFO_CURSOR_BLOCK);
+    pofo_gotoxy(1, 2);
+    pofo_screen_save(POFO_COORD(0, 0), POFO_COORD(1, 9), save);
+    pofo_screen_restore(POFO_COORD(0, 0), POFO_COORD(1, 9), save);
+    pofo_draw_box(POFO_COORD(0, 0), POFO_COORD(3, 9));
+    pofo_draw_box_ex(POFO_COORD(0, 0), POFO_COORD(3, 9), POFO_BOX_DOUBLE, 0);
+    pofo_message_dialog(POFO_COORD(1, 1), "text", "title");
+    pofo_error_dialog(POFO_COORD(1, 1), "error");
+    br = pofo_dialog_extent(POFO_COORD(1, 1), "text", 0);
+    pofo_menu_getsize(POFO_COORD(0, 0), "Menu\0a\0b\0\0", 0, &br);
+    pofo_menu_show(POFO_COORD(0, 0), "Menu\0a\0b\0\0", 0, 0, 0, 0);
+    pofo_line_edit(POFO_COORD(1, 1), "T", "P", value, 10, 12, POFO_EDIT_MODE_KEEP_ON_ENTRY,
+                   POFO_EDIT_BOX_SINGLE, exit_keys);
+
+    n = tiny_str_len(buf);
+    tiny_str_copy(buf, "abc");
+    tiny_mem_copy(buf, save, 4);
+    tiny_con_write(buf, 3);
+    tiny_con_puts(buf);
+    tiny_fmt(buf, "%s %u %d %x %i", "a", 1, -2, 3, io);
+    tiny_put_hex2(buf, 1);
+    tiny_put_udec(buf, 1);
+
+    smartcable_open();
+    smartcable_close();
+    smartcable_wait_500ms();
+    smartcable_send(io, 4);
+    smartcable_receive(io, 4, &n);
+    smartcable_exchange(io, 4, io, 4, &n, 3);
+    return 0;
+}

@@ -1,0 +1,28 @@
+/* dialog: modal message dialog with the screen underneath saved and
+   restored around it, then the self-erasing error dialog.
+   Demonstrates pofo_dialog_extent, pofo_screen_save/restore,
+   pofo_message_dialog, pofo_error_dialog.
+   Modules: screen, dialog (tiny is pulled in automatically). */
+#include "pofo_screen.h"
+#include "pofo_dialog.h"
+
+char save[320];                 /* 40x8 screen, 1 byte per cell */
+
+int main()
+{
+    unsigned int top_left;
+    unsigned int bottom_right;
+
+    top_left = POFO_COORD(2, 6);
+    pofo_clear_screen();
+
+    bottom_right = pofo_dialog_extent(top_left, "Saved the\nscreen first.", "Info");
+    if (POFO_SCREEN_SIZE(top_left, bottom_right) > sizeof(save))
+        return 1;
+    pofo_screen_save(top_left, bottom_right, save);
+    pofo_message_dialog(top_left, "Saved the\nscreen first.", "Info");
+    pofo_screen_restore(top_left, bottom_right, save);
+
+    pofo_error_dialog(top_left, "Something\nfailed");
+    return 0;
+}
