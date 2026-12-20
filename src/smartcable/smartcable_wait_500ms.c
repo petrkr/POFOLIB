@@ -1,7 +1,10 @@
 #include "smartcable.h"
 #include "smartcable_int.h"
 
-int smartcable_wait_500ms()
-{
-    return smartcable__call(0x3004, 0, 0);
-}
+#asm
+    .text
+    export _smartcable_wait_500ms
+_smartcable_wait_500ms:
+    mov ax,#0x3004
+    br _smartcable__call0
+#endasm

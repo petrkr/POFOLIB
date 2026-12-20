@@ -8,6 +8,7 @@ int smartcable_open();
 int smartcable_close();
 int smartcable_wait_500ms();
 int smartcable_send();
+/* *received is valid only when the status is 0. */
 int smartcable_receive();
 int smartcable_exchange();
 

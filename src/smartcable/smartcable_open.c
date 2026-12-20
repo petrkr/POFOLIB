@@ -1,7 +1,10 @@
 #include "smartcable.h"
 #include "smartcable_int.h"
 
-int smartcable_open()
-{
-    return smartcable__call(0x3002, 0, 0);
-}
+#asm
+    .text
+    export _smartcable_open
+_smartcable_open:
+    mov ax,#0x3002
+    br _smartcable__call0
+#endasm
