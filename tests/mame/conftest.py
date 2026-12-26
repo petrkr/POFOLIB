@@ -35,8 +35,13 @@ def variant(request):
 
 
 @pytest.fixture
-def com(mame, artifacts, variant):
-    """VariantRunner for the test's variant, at an empty DOS prompt."""
+def com(mame, artifacts, variant, request):
+    """VariantRunner for the test's variant, at an empty DOS prompt.
+    Emulation runs unthrottled (POFOTEST resets real speed before each
+    test), except for smartcable tests: the host peer works in wall-clock
+    time against the ROM's sync window."""
+    if "smartcable" not in request.fixturenames:
+        mame.throttle(False)
     r = VariantRunner(mame, artifacts, variant)
     try:
         r.ensure_prompt()
