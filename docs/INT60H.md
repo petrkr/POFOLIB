@@ -13,6 +13,8 @@ Error windows.
 ## INT 60h / 00h - Get version number (of ROMs)
 Input: none.
 Output: DS:DX = version number (zero-terminated string).
+Tested in MAME: returns "1.072" (a constant in the ROM); only DS and DX
+change.
 
 ## INT 60h / 01h - Line Editor
 Input: DS:SI = pointer to editor control structure.

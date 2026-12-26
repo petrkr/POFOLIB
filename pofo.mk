@@ -65,7 +65,7 @@ POFO_DIR := $(patsubst %/,%,$(dir $(lastword $(MAKEFILE_LIST))))
 POFO_INC := $(POFO_DIR)/include
 # Library version "M.m.p", parsed from include/pofo.h.
 POFO_VERSION := $(shell sed -n 's/^\#define POFO_VERSION_\(MAJOR\|MINOR\|PATCH\) \([0-9]*\).*/\2/p' $(POFO_INC)/pofo.h | paste -sd.)
-POFO_ALL_MODULES := screen box dialog menu edit tiny smartcable
+POFO_ALL_MODULES := screen box dialog menu edit rom tiny smartcable
 POFO_MODULES ?= $(POFO_ALL_MODULES)
 POFO_HDRS := $(wildcard $(POFO_DIR)/include/*.h) $(wildcard $(POFO_DIR)/src/*/*.h) \
     $(wildcard $(POFO_DIR)/src/*/*.inc)

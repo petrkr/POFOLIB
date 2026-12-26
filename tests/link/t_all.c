@@ -4,6 +4,7 @@
 #include "pofo_dialog.h"
 #include "pofo_menu.h"
 #include "pofo_edit.h"
+#include "pofo_rom.h"
 #include "tiny.h"
 #include "smartcable.h"
 
@@ -33,6 +34,7 @@ int main()
     pofo_menu_draw(POFO_COORD(0, 0), "Menu\0a\0b\0\0", 0, 0, 0, 0);
     pofo_line_edit(POFO_COORD(1, 1), "T", "P", value, 10, 12, POFO_EDIT_MODE_KEEP_ON_ENTRY,
                    POFO_EDIT_BOX_SINGLE, exit_keys);
+    n = pofo_rom_version(buf, sizeof(buf));
 
     n = tiny_str_len(buf);
     tiny_str_copy(buf, "abc");

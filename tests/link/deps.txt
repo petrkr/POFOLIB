@@ -8,6 +8,7 @@ edit/pofo_line_edit.o:
 menu/pofo_menu_draw.o:
 menu/pofo_menu_getsize.o:
 menu/pofo_menu_show.o:
+rom/pofo_rom_version.o:
 screen/pofo_clear_screen.o:
 screen/pofo_gotoxy.o:
 screen/pofo_screen_restore.o:
