@@ -4,11 +4,12 @@
  * pofo_line_edit(top_left, title, prompt, value, max, width, mode,
  *                window, exit_keys): see pofo_edit.h.
  *
- * Hand-written for size. title\0prompt\0\0 is built in a static buffer
- * (title + prompt + 3 <= POFO_EDIT_TP_SIZE, else POFO_EDIT_TEXT_TOO_LONG),
- * then the INT 60h/AH=01h descriptor is written by one stos chain: the
- * ROM fields are contiguous and in order, so the block needs no offsets
- * and lives in bss. top_left goes in as one word, col (low byte) at x,
+ * Hand-written for size. No static data: a stack frame holds
+ * title\0prompt\0\0 (title + prompt + 3 <= POFO_EDIT_TP_SIZE, else
+ * POFO_EDIT_TEXT_TOO_LONG) followed by the INT 60h/AH=01h descriptor,
+ * for the duration of the call (the ROM reads both via DS, so SS == DS).
+ * The descriptor is written by one stos chain: the ROM fields are
+ * contiguous and in order, so it needs no offsets. top_left goes in as one word, col (low byte) at x,
  * row (high byte) at y. The arguments are read from the stack via BX (no
  * static copies), top_left already in AX under __FIRST_ARG_IN_AX__; the
  * ROM's AX is returned as is.
@@ -24,9 +25,7 @@
 
 #define POFO_EDIT_TP_SIZE    256
 #define POFO_EDIT_BLOCK_SIZE 35
-
-static char pofo_edit_tp[POFO_EDIT_TP_SIZE];
-static unsigned char pofo_edit_block[POFO_EDIT_BLOCK_SIZE];
+#define POFO_EDIT_FRAME      (POFO_EDIT_TP_SIZE + POFO_EDIT_BLOCK_SIZE)
 
 #if __FIRST_ARG_IN_AX__
 #define LE_TITLE  2
@@ -63,10 +62,11 @@ _pofo_line_edit:
 #else
     mov dx,LE_TOP[bx]
 #endif
+    sub sp,#POFO_EDIT_FRAME
     push ds
     pop es
     cld
-    mov di,#_pofo_edit_tp
+    mov di,sp
     mov cx,#POFO_EDIT_TP_SIZE-2
     mov si,LE_TITLE[bx]
     call .le_copy
@@ -74,7 +74,8 @@ _pofo_line_edit:
     call .le_copy
     stosb
 
-    mov di,#_pofo_edit_block
+    mov di,sp
+    add di,#POFO_EDIT_TP_SIZE
     mov ax,LE_VALUE[bx]
     stosw
     mov ax,ds
@@ -89,7 +90,7 @@ _pofo_line_edit:
     stosb
     xor ax,ax
     stosw
-    mov ax,#_pofo_edit_tp
+    mov ax,sp
     stosw
     mov ax,ds
     stosw
@@ -113,10 +114,11 @@ _pofo_line_edit:
     mov ax,cs
     stosw
 
-    mov si,#_pofo_edit_block
+    lea si,-POFO_EDIT_BLOCK_SIZE[di]
     mov ax,#0x0100
     int 0x60
 .le_ret:
+    add sp,#POFO_EDIT_FRAME
 #if !__CALLER_SAVES__
     pop di
     pop si

@@ -33,6 +33,8 @@ _pofo_menu_getsize:
     push di
 #endif
     push es
+    push ds
+    pop es
     push GETSIZE_OUT[bx]
     mov si,GETSIZE_TEXT[bx]
     mov di,GETSIZE_DEFAULTS[bx]
@@ -40,7 +42,6 @@ _pofo_menu_getsize:
     jnz .getsize_es
     dec di
 .getsize_es:
-    mov es,di
     mov ax,#0x1000
     xor bx,bx
     int 0x60

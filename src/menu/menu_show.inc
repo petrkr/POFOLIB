@@ -7,8 +7,8 @@
    (top_left, text, defaults, top_line, selected, rows)
    Arguments are read from the stack (top_left from AX under
    __FIRST_ARG_IN_AX__), so no static copies. AL = rows << 3 | type,
-   CX = top_line:selected, DX = top_left, SI = text, ES = defaults
-   (0 -> 0xFFFF = none, DI is the scratch for it). */
+   CX = top_line:selected, DX = top_left, SI = text, ES:DI = defaults
+   (ES = DS; a 0 pointer becomes DI = 0xFFFF = none). */
 
 #if __FIRST_ARG_IN_AX__
 #define MENU_TEXT 2
@@ -44,13 +44,14 @@ _pofo_menu_show:
     push di
 #endif
     push es
+    push ds
+    pop es
     mov si,MENU_TEXT[bx]
     mov di,MENU_DEFAULTS[bx]
     test di,di
     jnz .menu_es
     dec di
 .menu_es:
-    mov es,di
     mov al,MENU_ROWS[bx]
     mov cl,#3
     shl al,cl

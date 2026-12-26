@@ -9,7 +9,8 @@
  *   BX = title, or 0 for none
  *   CX = text
  *
- * Builds the ROM's segment list in a static buffer - title\0 only when a
+ * Builds the ROM's segment list in a stack frame held for the duration
+ * of the call (the ROM reads it via DS, so SS == DS) - title\0 only when a
  * title is given (AH=12h always needs one, even empty; AH=14h has no
  * title concept), then the text with '\n' turned into the \0 line
  * separator ('\n' itself isn't a line break to the ROM), then the final
@@ -19,8 +20,6 @@
  * characters still allowed.
  */
 
-static char dlg_buf[POFO_DIALOG_TEXT_MAX];
-
 #asm
     .text
     export _pofo__dialog_show
@@ -29,10 +28,11 @@ _pofo__dialog_show:
     push si
     push di
 #endif
+    sub sp,#POFO_DIALOG_TEXT_MAX
     push ds
     pop es
     cld
-    mov di,#_dlg_buf
+    mov di,sp
     mov si,bx
     mov bx,#POFO_DIALOG_TEXT_MAX-3
     test si,si
@@ -66,10 +66,11 @@ _pofo__dialog_show:
     stosb
     xor bx,bx
     mov cx,#1
-    mov si,#_dlg_buf
+    mov si,sp
     int 0x60
     xor ax,ax
 .dlg_out:
+    add sp,#POFO_DIALOG_TEXT_MAX
 #if !__CALLER_SAVES__
     pop di
     pop si

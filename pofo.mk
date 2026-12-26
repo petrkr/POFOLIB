@@ -37,6 +37,10 @@
 # separated; empty means POFO_MODULES) selects what goes in the archive.
 # Modules do not depend on each other; each is self-contained.
 #
+# Memory model: the library requires SS == DS (bcc -Md .COM, tiny
+# model). Arguments are read from the stack through DS, and dialog and
+# line edit build their ROM text on the stack for the ROM to read via DS.
+#
 # BCC_FLAGS must match how your code is compiled (-C-c must be the same
 # on both sides). The hand-written asm keys off __CALLER_SAVES__ (skip
 # push/pop of SI/DI) and __FIRST_ARG_IN_AX__ (first argument in AX).

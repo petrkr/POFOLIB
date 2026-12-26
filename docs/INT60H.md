@@ -165,8 +165,10 @@ save/restore burden as AH=12h.
 - `AL=0x01` (type=1, depth=0) with a static SI pointer needs `mov si,#_label`
   (the `#` prefix, address-of) - `mov si,_label` without `#` reads the first
   bytes of the buffer as an address instead, corrupting memory (garbled
-  boxes, Atari beep/hang). `es` can't take an immediate directly - load a register first
-  (`mov di,#0xFFFF` then `mov es,di`) when DI=0xFFFF (no defaults text).
+  boxes, Atari beep/hang). Defaults text is ES:DI with ES = the
+  data segment (DS); DI=0xFFFF means no defaults text. Loading the
+  defaults offset into ES as well makes the ROM read the wrong segment
+  and draw no defaults (tested in MAME).
 - Selection loop genuinely blocks until ESC or Enter; cursor navigation
   (arrows) and blinking cursor work as expected. AL=0 (single-line) truly
   returns immediately with no selection UI - confirmed empirically, AX on
