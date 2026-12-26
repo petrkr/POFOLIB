@@ -1,4 +1,4 @@
-from vram import DOUBLE, SINGLE
+from pofotest.mame.screen import DOUBLE, SINGLE
 
 
 def check_box(screen, top, left, bottom, right, style):

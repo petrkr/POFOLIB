@@ -1,7 +1,5 @@
 import pytest
 
-from vram import box_extent
-
 
 @pytest.mark.parametrize("keys,expect", [
     (["enter"], "SEL 0 0"),
@@ -13,7 +11,7 @@ def test_menu(com, keys, expect):
     com.start("TMENU")
     shown = com.snap(com.wait("Three"), "menu")
     # AH=10h computed bottom-right (BR line) matches what the ROM draws
-    assert box_extent(shown, 1, 2) == (5, 10)
+    assert shown.box_extent(1, 2) == (5, 10)
     for k in keys:
         com.key(k)
     rows = com.finish()
@@ -26,7 +24,7 @@ def test_menu_single_line_is_draw_only(com):
     com.start("TMENUS")
     shown = com.snap(com.wait("RETURNED"), "single")   # printed after the call
     assert shown.raw_row(1)[2] == 0xDA                 # single-line top-left
-    assert box_extent(shown, 1, 2) == (5, 10)
+    assert shown.box_extent(1, 2) == (5, 10)
     com.key("enter")
     rows = com.finish()
     assert rows[0] == "DONE"

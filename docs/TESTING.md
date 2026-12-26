@@ -36,137 +36,40 @@ library expects.
 ### tests/mame
 
 Runs small DOS programs (`tests/mame/progs/*.c`) in stock MAME (`pofo` driver)
-and compares what appears on the 40x8 text screen (HD61830 VRAM). It covers
+through POFOTEST and compares what appears on the 40x8 text screen (HD61830 VRAM). It covers
 what only the ROM can tell: INT 60h/61h behaviour, drawn geometry, register
 preservation (default and `-C-c -C-f` builds), blocking calls driven with key
 presses. See the table in `tests/mame/README.md` for the current programs.
 
-## 2. MAME harness architecture
+## 2. MAME harness
 
-```
- pytest (tests/mame)                         one MAME per pytest session
- +----------------------+
- | test_*.py            |
- |  com / run_com       |
- |  Com (conftest.py)   |
- |   |                  |
- |  MameCtl             |  writes  <run>/cmd/cmd_N.lua   (tmp + rename)
- |  harness/mamectl.py  | ------------------------------+
- |   ^                  |                               v
- |   | reader thread    |            +----------------------------------+
- |   |                  |            | MAME  -autoboot_script server.lua|
- |   +-- stdout lines --+<-----------|  periodic callback runs cmd_N    |
- |      (marker per cmd)|   print()  |  -> helpers.lua (h.*)            |
- +----------------------+            |  -> emulated Portfolio + A: card |
-        |                            +----------------------------------+
-        +--> <run>/console.log (raw dialogue, timestamps)
-```
+`tests/mame` uses POFOTEST (`POFOTEST ?= ../../../POFOTEST` in
+`tests/mame/Makefile`), a separate Atari Portfolio test framework: it starts
+and controls MAME (Lua command server, no `-console` pipe), boots it to the
+DOS prompt, reads the screen from VRAM, presses keys, keeps every run
+isolated and provides the pytest fixtures. Its README describes the
+internals, run modes and all options; this document covers only what is
+specific to POFOLIB.
 
-- `MameCtl.send_lua(code)` writes `code` plus `print("MAMECTL_DONE:<uuid>")`
-  into the next numbered file and blocks until that marker line arrives on
-  MAME's stdout. Anything slow inside the chunk (`emu.wait`, key taps, a
-  natkeyboard post that is polled until drained) therefore completes before
-  the call returns. `send_lua_result(expr)` prints a value first and returns
-  the last line before the marker.
-- `harness/lua/server.lua` (`-autoboot_script`) polls `$MAMECTL_DIR` from
-  `emu.register_periodic`, runs `cmd_1.lua`, `cmd_2.lua`, ... strictly in order,
-  once each (the file is removed before it runs). Chunks see the helpers as
-  global `h`. `emu.wait` works inside chunks.
-- `harness/lua/helpers.lua`: key lookup/tap, `type_line` (natkeyboard),
-  `dump_memory`, `dump_vram`, `screenshot`, `watchdog`, `soft_reboot`,
-  `shutdown`.
-- The harness is fully dynamic: a test sends a command, reads the screen,
-  decides, sends the next (wait for text, press a key, ...). Nothing is
-  scripted in advance.
+- One headless MAME per pytest session, fresh NVRAM, the A: card attached.
+  Only one POFOTEST MAME runs at a time.
+- Run directory: `tests/mame/build/run/<stamp>/` with `artifacts/<test>/`
+  (screenshots, screen text, raw VRAM), `console.log`, `ctl.log`. NVRAM is
+  deleted at the end unless `POFOTEST_KEEP_RUN=1`. `~/.mame` is never used.
+- `conftest.py` loads `pofotest.pytest_plugin`; `pytest.ini` sets the card
+  (`pofotest_card = build/ccma_ram`) and `pofotest_exp = smartcable`.
 
-### Why not `-console` / FIFOs
+## 3. Card
 
-Driving `mame -console` over stdin/FIFOs is not reliable: MAME's console plugin intermittently loses a command. The console
-echoes the line, then logs
-
-```
-[LUA ERROR] in thread: return value must be string
-```
-
-and never runs it (sometimes it re-runs the previous command instead). The
-caller then waits for a marker that never comes, which showed up as random
-`MAME did not finish running: 'h.dump_vram(320)'` timeouts, reproducibly
-under host CPU load. `console.log` of the failing runs contains exactly this
-sequence. The plugin is MAME's code, so the harness avoids it.
-
-### Why files and not a FIFO inside Lua
-
-Lua's `io.read` has no non-blocking mode. A blocking read in the periodic
-callback would stall the whole emulation until the next command arrives, so
-key taps and `emu.wait` timing would freeze. Polling for the existence of a
-file is non-blocking; the atomic rename guarantees MAME never reads a partial
-command. Replies go the other way on stdout, which the reader thread consumes
-independently.
-
-## 3. Run isolation
-
-Each pytest session creates `tests/mame/build/run/<YYYYmmdd-HHMMSS>-<pid>/`:
-
-```
-nvram/pofo/ccma_ram   copy of the A: card image (only this; no system NVRAM
-                      -> clean first boot every session)
-cfg/pofo.cfg          generated, see warning screen below
-ini/ui.ini            generated: skip_warnings 1
-snap/ diff/ state/ inp/ comments/   MAME's other writable dirs
-cmd/                  cmd_N.lua command files
-artifacts/<test>/     screenshots, screen text, raw VRAM per test
-console.log           raw MAME stdout + every command sent, with timestamps
-```
-
-MAME is started with `-nvram_directory`, `-cfg_directory`,
-`-snapshot_directory`, `-diff_directory`, `-state_directory`,
-`-input_directory`, `-comment_directory` and `-inipath` all pointing into that
-dir, so nothing under `~/.mame` is read or written (the ROM path is passed
-explicitly: `MAME_ROMPATH`). At teardown `<run>/nvram` is deleted
-(`KEEP_RUN=1` keeps it); artifacts and logs stay. `build/run/` is never
-cleaned automatically.
-
-**Warning screen.** MAME shows an "imperfect emulation / ROM needs redump"
-screen on start that waits for a key. `-skip_gameinfo` handles the game info
-screen; the warnings screen is skipped by `skip_warnings 1` (a UI option, only
-accepted in `ui.ini`, not on the command line) **and** only if MAME recorded
-the warning as acknowledged before. That record is `<ui_warnings launched=
-warned=>` in `<cfg>/pofo.cfg` and must also list the machine's
-imperfect/unemulated features, otherwise MAME shows the screen again. The
-harness writes `pofo.cfg` with both timestamps = now and `<feature
-device="pofo" type=... status=.../>` children parsed from `mame -listxml pofo`
-(fallback: graphics/imperfect).
-
-**Headless.** The default is `-video none`; screenshots still work. MAME prints
-"-video none doesn't make much sense without -seconds_to_run"; ignore it.
-`-seconds_to_run` is not used (the MAME developers consider its behaviour
-final): a Lua watchdog (`h.watchdog(MAME_TIMEOUT)`, wall clock, exits MAME from
-a frame callback) plus a pytest-side `proc.kill()` after `MAME_TIMEOUT + 30`
-seconds bound a hung run. Emulation runs `-nothrottle` unless
-`MAME_THROTTLE=1`.
-
-## 4. Card and boot
-
-- `make -C tests/mame` builds `build/ccma_ram`: a 128 KiB FAT12 image made
-  with `mformat` + `mcopy`, same size and geometry as the Portfolio's own card
-  (512 B sectors, 1 sector/cluster, 128 root entries, 8 sectors/track, 2 heads,
-  16 tracks). It is attached with `-ccma ram`. mtools writes 2 FATs and media
-  byte F0 where the real card has 1 FAT and FF; DOS reads it fine.
-- `AUTOEXEC.BAT` (generated): `@ECHO OFF`, `ECHO POFOTEST <id>`. With a card
-  that has an AUTOEXEC.BAT, the clean-NVRAM boot goes BIOS screen -> language
-  prompt -> AUTOEXEC -> `a>`, **with no date/time prompts**. `<id>` is the
-  first 8 hex digits of the sha1 of all `.COM` files, also written to
-  `build/card_id`. `MameCtl.run_initial()` presses Enter at the BIOS screen,
-  `e` at the language screen, then waits for `POFOTEST <id>` and the `a>`
-  prompt and fails with a clear message if the id does not match (stale card
-  image after a rebuild you did not copy, wrong `CARD_IMG`).
-- `RUN.BAT` (generated): `CLS`, `ECHO BEGIN %1`, `%1`, `ECHO END %1`. Tests run
-  programs as `A:RUN <NAME>`; plain `RUN` is a DIP DOS built-in and answers
-  "File not found" (`CALL` is not supported either).
-- Names: `progs/t_foo.c` becomes `TFOO.COM` (underscores removed and
-  uppercased) because natkeyboard cannot type `_`. DOS 8.3 applies. Programs
-  Every program is built twice (see Variants below): `<NAME>.COM` and
-  `<NAME>C.COM`.
+- `make -C tests/mame` builds the programs and the card with
+  `pofotest_card`: `build/ccma_ram` (128 KiB FAT12, attached as `-ccma ram`)
+  plus `build/ccma_ram.id`. `AUTOEXEC.BAT` prints `POFOTEST <id>` (sha1 of
+  the `.COM` files); the boot checks it, so a stale card fails clearly.
+- `RUN.BAT`: `CLS`, `ECHO BEGIN %1`, `%1`, `ECHO END %1`. Programs run as
+  `A:RUN <NAME>` (plain `RUN` is a DIP DOS built-in).
+- Names: `progs/t_foo.c` becomes `TFOO.COM` (underscores removed, uppercased)
+  because natkeyboard cannot type `_`. DOS 8.3 applies. Every program is built
+  twice (see Variants below): `<NAME>.COM` and `<NAME>C.COM`.
 - **Screen budget**: 40x8. BEGIN is row 0; after END DOS prints a blank row
   and the `a>` prompt. To avoid scrolling BEGIN away a program may use at most
   **4 output rows** (rows 1..4, END lands on row 5). Programs that clear the
@@ -175,7 +78,7 @@ seconds bound a hung run. Emulation runs `-nothrottle` unless
   save that area first (`T_AREA_TL/BR/SIZE` in `t_util.h`), restore it when
   done and print their results at row 1.
 
-## 5. Writing a test
+## 4. Writing a test
 
 **C program** (`tests/mame/progs/t_foo.c`):
 
@@ -199,30 +102,33 @@ the matching library instance: `DEF` = `-0 -Md -O` -> `build/lib`,
 `CC` programs link with `-x` and `src/pofo_crt0.c` as their startup:
 bcc's DOS startup needs SI preserved across `main`, which `-C-c` code does
 not guarantee.
-The `variant` fixture (`DEF`/`CC`) is requested by `com`/`run_com`, so every
-test using them runs for both builds (test ids end in `[DEF]`/`[CC]`) with the
-same expectations; `Com.start("TFOO")` takes the base name and runs the
-variant's file. A failure in only one variant points at a library bug in that
-calling convention. To get a test for both conventions you only write it once.
-If a test needs state shared between its variants (see `test_dialog.py`) key it
-by `variant`. Both variants live on one card; usage is in the build output of
-`mdir -i tests/mame/build/ccma_ram ::` (128 KiB capacity, about 26 KB used with
-the current 9 programs x 2).
+Variants are POFOLIB's own (POFOTEST runs exactly the name it is given):
+the `variant` fixture in `conftest.py` (`DEF`/`CC`) is requested by
+`com`/`run_com`, so every test using them runs for both builds (test ids end
+in `[DEF]`/`[CC]`) with the same expectations; `com.start("TFOO")` takes the
+base name and runs the variant's file. A failure in only one variant points at
+a library bug in that calling convention. If a test needs state shared between
+its variants (see `test_dialog.py`) key it by `variant`. Both variants live on
+one card (128 KiB capacity).
 
-**pytest side** (`tests/mame/test_foo.py`), fixtures from `conftest.py`:
+**pytest side** (`tests/mame/test_foo.py`):
 
 - `run_com(name, check_begin=True)` runs a program to completion and returns
   the rows between BEGIN and END as `Rows` (list of str; `.raw` = 320 raw VRAM
-  bytes, `.all` = all 8 text rows, `.raw_row(r)` = 40 raw bytes of row r).
+  bytes, `.all` = all 8 text rows, `.raw_row(r)` = 40 raw bytes of row r,
+  `.box_extent(row, col)` = bottom-right of the box whose top-left corner is
+  at (row, col), absolute screen positions).
 - `com` for interactive programs: `start(name)`, `wait(text)` (poll until text
-  is on screen; asserts on timeout), `snap(rows=None, label=None)` (screenshot +
-  screen text + raw VRAM into the artifacts dir), `key("enter"|"esc"|"down"|
-  "up"|"left"|"right"|"space"|"backspace")`, `ctl.type_line("text")` (typed text
-  followed by Enter), `finish(name=None, check_begin=True)`.
-- `vram.py`: `box_extent(screen, row, col)` finds a box's bottom-right from its
-  top-left corner; `SINGLE`/`DOUBLE` are the glyph codes (top-left, top-right,
-  bottom-left, bottom-right, horizontal, vertical).
-- Each `Com` start verifies the DOS prompt is back (a failed test may leave a
+  is on screen; raises on timeout), `snap(rows=None, label=None)` (screenshot
+  + screen text + raw VRAM into the artifacts dir), `key("enter"|"esc"|"down"|
+  "up"|"left"|"right"|"space"|"backspace")`, `m.keys.type_line("text")` (typed
+  text followed by Enter), `finish(name=None, check_begin=True)`.
+- `mame` is the session's MAME (`mame.screen`, `mame.keys`, `mame.memory`);
+  `smartcable` is the host side of the smartcable device (skips the test when
+  the session runs without `-exp smartcable`).
+- Box glyph codes: `from pofotest.mame.screen import SINGLE, DOUBLE`
+  (top-left, top-right, bottom-left, bottom-right, horizontal, vertical).
+- Each `com` verifies the DOS prompt is back (a failed test may leave a
   program waiting: it tries Esc/Enter, else aborts the session).
 
 Example (`progs/t_hello.c` becomes `THELLO.COM`):
@@ -260,41 +166,42 @@ def test_menu_pick(com):
     assert rows[0] == "SEL 0 1"
 ```
 
+## 5. Smartcable tests (optional)
+
+`test_smartcable.py` needs a MAME build with the smartcable expansion device
+(TCP 127.0.0.1:9997). Run with `MAME=<path to that mame binary>`: the session
+then uses `-exp smartcable`. With a MAME without the device the tests are
+skipped.
+
+    MAME=/path/to/mame make -C tests mame
+
 ## 6. Debugging
 
-- `MAME_WINDOW=1 make -C tests/mame test` shows the emulator window (do not
-  touch the keyboard while it runs: real input reaches the emulated machine).
-  Combine with `MAME_THROTTLE=1` for real-speed emulation.
-- `PYTEST_ARGS="-x -k name"` selects tests. `KEEP_RUN=1` keeps `<run>/nvram`.
-- Artifacts: `build/run/<latest>/artifacts/<test>/` has `screenshot_N.png`,
-  `<label>.txt` (screen text), `vram_N.bin` (raw 320 bytes). `final.txt` is the
-  screen after END. A failing assert message prints the rows.
-- `build/run/<latest>/console.log`: `>` = command written, `<` = line read from
-  MAME, monotonic timestamps. A command with no matching `MAMECTL_DONE` marker
-  is the one that hung. Lua errors appear as `error: ...` lines.
-- Manual commands: a session started with a debugger or paused test (e.g.
-  `PYTEST_ARGS="--pdb"`) can be poked by writing a file into `<run>/cmd/`. The
-  file name must be `cmd_N.lua` with N = the **next** number: the server runs
-  `cmd_1`, `cmd_2`, ... in order and ignores everything else, so N = (number of
-  `>` lines in `console.log`) + 1. Write it as a temp file and `mv` it into
-  place. Example (dump the screen, output appears on MAME's stdout, i.e. in
-  `console.log`): `print(h.dump_vram(320))`. An out-of-sequence name is simply
-  never run.
+- `POFOTEST_MODE=window make -C tests/mame test` shows the emulator window (do
+  not touch the keyboard while it runs: real input reaches the emulated
+  machine); `POFOTEST_HOLD=1` keeps it open at the end.
+- `POFOTEST_MODE=attach POFOTEST_ATTACH=<run dir>` runs the tests against a
+  MAME started by hand with `python -m pofotest start` (see the POFOTEST
+  README for its `screen`/`press`/`type`/`lua` commands).
+- `PYTEST_ARGS="-x -k name"` selects tests. `POFOTEST_KEEP_RUN=1` keeps
+  `<run>/nvram`.
+- Artifacts: `build/run/<latest>/artifacts/<test>/` has screenshots, screen
+  text and raw VRAM; `final` is the screen after END. A failing assert message
+  prints the rows. `console.log` / `ctl.log` hold MAME's output and the
+  command dialogue.
 
 ## 7. Environment variables
 
 | variable | default | meaning |
 | --- | --- | --- |
-| `MAME` | `mame` | MAME binary |
+| `MAME` | `mame` | MAME binary (a build with the smartcable device enables `test_smartcable.py`) |
 | `MAME_ROMPATH` | `~/.mame/roms` | ROM path (must contain `pofo/`) |
-| `POFO_MAME_SMARTCABLE` | unset | path to a MAME build with the smartcable expansion device; runs the session with it and `-exp smartcable`, enabling `test_smartcable.py` (skipped when unset) |
-| `MAME_WINDOW` | unset | `1`: `-window` instead of `-video none` |
-| `MAME_THROTTLE` | unset | `1`: real speed instead of `-nothrottle` |
-| `MAME_TIMEOUT` | `240` | Lua watchdog seconds; pytest kills MAME 30 s later |
-| `CARD_IMG` | `tests/mame/build/ccma_ram` | card image copied into the run dir |
-| `CARD_ID_FILE` | `tests/mame/build/card_id` | expected card id |
-| `BOOT_SETTLE` | `1.0` | emulated seconds waited after MAME starts |
-| `KEEP_RUN` | `0` | `1`: keep `<run>/nvram` after the session |
+| `POFOTEST` | `../../../POFOTEST` | POFOTEST checkout (make variable) |
+| `POFOTEST_MODE` | `headless` | `window` or `attach` |
+| `POFOTEST_HOLD` | unset | `1`: keep the window open at the end |
+| `POFOTEST_ATTACH` | unset | run dir for `attach` mode |
+| `POFOTEST_TIMEOUT` | `240` | session wall-clock limit (s) |
+| `POFOTEST_KEEP_RUN` | unset | `1`: keep `<run>/nvram` after the session |
 | `PYTEST_ARGS` | empty | extra pytest arguments for `make test` |
 | `BCC`, `AR86`, `LD86`, `NM86`, `SIZE86`, `LDLIBDIR` | tool defaults | toolchain overrides for the link tests and `pofo.mk` |
 
@@ -302,16 +209,16 @@ def test_menu_pick(com):
 
 - Link tests: package `dev86` (bcc, as86, ld86, ar86, nm86, size86). No other
   dependency; run `make -C tests`.
-- MAME tests: `mame` (0.289-compatible; `-listxml`, Lua autoboot, `-ccma` slot
-  option), `mtools`, python3 with `venv` (`make -C tests/mame venv` installs
-  pytest into `tests/mame/.venv`; never install pip packages system-wide).
+- MAME tests: `mame` (0.289-compatible), `mtools`, python3 with `venv`, a
+  POFOTEST checkout. `make -C tests/mame pofotest-venv` creates
+  `tests/mame/.venv` with pytest and POFOTEST (never install pip packages
+  system-wide).
 - The `pofo` ROM set (`pofo/c101781-007.u3`, `c101782-007.u4`,
   `c101783-001a-01.u3`, `hd61830.bin`) is not in the repository and must come
   from a private source (CI secret / private artifact repository); point
   `MAME_ROMPATH` at its parent directory. The `hd61830.bin` "NEEDS REDUMP"
   warning is expected and suppressed.
 - No NVRAM image is needed: every run boots clean from the generated card.
-- Typical job: `make -C tests && make -C tests/mame venv && make -C tests mame`.
-  A MAME session takes a few seconds (about 4 s for the full suite
-  unthrottled); `MAME_TIMEOUT` bounds a hang. Keep
-  `tests/mame/build/run/*/artifacts` and `console.log` as job artifacts.
+- Typical job: `make -C tests && make -C tests/mame pofotest-venv && make -C
+  tests mame`. A MAME session takes a few seconds; `POFOTEST_TIMEOUT` bounds a
+  hang. Keep `tests/mame/build/run/*` as job artifacts.
