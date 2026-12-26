@@ -10,11 +10,11 @@
 
 #if __FIRST_ARG_IN_AX__
 #define GETSIZE_TEXT 2
-#define GETSIZE_DEFAULTS 4
+#define GETSIZE_VALUES 4
 #define GETSIZE_OUT 6
 #else
 #define GETSIZE_TEXT 4
-#define GETSIZE_DEFAULTS 6
+#define GETSIZE_VALUES 6
 #define GETSIZE_OUT 8
 #endif
 
@@ -37,7 +37,7 @@ _pofo_menu_getsize:
     pop es
     push GETSIZE_OUT[bx]
     mov si,GETSIZE_TEXT[bx]
-    mov di,GETSIZE_DEFAULTS[bx]
+    mov di,GETSIZE_VALUES[bx]
     test di,di
     jnz .getsize_es
     dec di

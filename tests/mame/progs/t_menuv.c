@@ -1,6 +1,6 @@
-/* Menu with defaults text (a value shown right of each item); prints
+/* Menu with values text (a value shown right of each item); prints
    the selection ("SEL top item") or "ESC", and the AH=10h bottom-right.
-   The menu text uses the POFO_MENU_* macros (built with -ansi). */
+   Text and values use the POFO_MENU_* macros (built with -ansi). */
 #include "t_util.h"
 #include "pofo_menu.h"
 
@@ -9,15 +9,17 @@ char mtext[] = POFO_MENU_TITLE("Menu")
     POFO_MENU_ITEM("One")
     POFO_MENU_ITEM("Two")
     POFO_MENU_ITEM("Three");
-char dtext[] = "Yes\0No\0Maybe\0";
+char vtext[] = POFO_MENU_VALUE("Yes")
+    POFO_MENU_VALUE("No")
+    POFO_MENU_VALUE("Maybe");
 unsigned int br;
 int r;
 
 int main()
 {
     pofo_screen_save(T_AREA_TL, T_AREA_BR, area);
-    pofo_menu_getsize(POFO_COORD(1, 2), mtext, dtext, &br);
-    r = pofo_menu_show(POFO_COORD(1, 2), mtext, dtext, 0, 0, 0);
+    pofo_menu_getsize(POFO_COORD(1, 2), mtext, vtext, &br);
+    r = pofo_menu_show(POFO_COORD(1, 2), mtext, vtext, 0, 0, 0);
     pofo_screen_restore(T_AREA_TL, T_AREA_BR, area);
     pofo_gotoxy(0, 1);
     if (r == -1)

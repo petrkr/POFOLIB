@@ -149,12 +149,14 @@ Input:
   CL = last selected item (relative to menu text, title excluded)
   DX = top left of box
   DS:SI = menu text, double-zero-terminated
-  ES:DI = defaults text, double-zero-terminated (DI=0xFFFF = no defaults text)
+  ES:DI = values text, double-zero-terminated (DI=0xFFFF = no values text);
+  the source page calls it "defaults text". One string per item, drawn
+  right of the item - in practice the item's current value/setting.
 Output:
   AX = -1 if ESC pressed
   else AH = top line, AL = selected line
 Draws a menu at DX. First line of menu text is the title (no matching
-defaults-text entry; use empty string for no title). If depth bits are 0,
+values-text entry; use empty string for no title). If depth bits are 0,
 no depth checking. Single-line type just draws an empty box+title and
 returns immediately - no selection loop. Otherwise runs the selection UI;
 once an item is picked, the box becomes single-line and control returns to
@@ -165,10 +167,10 @@ save/restore burden as AH=12h.
 - `AL=0x01` (type=1, depth=0) with a static SI pointer needs `mov si,#_label`
   (the `#` prefix, address-of) - `mov si,_label` without `#` reads the first
   bytes of the buffer as an address instead, corrupting memory (garbled
-  boxes, Atari beep/hang). Defaults text is ES:DI with ES = the
-  data segment (DS); DI=0xFFFF means no defaults text. Loading the
-  defaults offset into ES as well makes the ROM read the wrong segment
-  and draw no defaults (tested in MAME).
+  boxes, Atari beep/hang). Values text is ES:DI with ES = the
+  data segment (DS); DI=0xFFFF means no values text. Loading the
+  values offset into ES as well makes the ROM read the wrong segment
+  and draw no values (tested in MAME).
 - Selection loop genuinely blocks until ESC or Enter; cursor navigation
   (arrows) and blinking cursor work as expected. AL=0 (single-line) truly
   returns immediately with no selection UI - confirmed empirically, AX on
@@ -207,12 +209,12 @@ it by hand.
 
 ## INT 60h / 10h - Box Area Calculation
 Input: DX = top left of box, DS:SI = menu text (double-zero-terminated),
-  ES:DI = defaults text (double-zero-terminated).
+  ES:DI = values text (double-zero-terminated).
 Output: AH = AL = number of items (including title), BX = number of bytes
   needed to save the screen for this menu (excludes attributes), CX =
   bottom-right of box.
 Computes screen-save byte count and box extent for a menu without drawing
-it. Width assumed = max(menu item width) + max(default width). **DX is
+it. Width assumed = max(menu item width) + max(value width). **DX is
 destroyed by this call** - reload before AH=0Fh if reusing the variable.
 Use this to get the exact save-buffer size/bottom_right for a menu instead
 of computing it by hand (contrast with pofo_dialog_extent,

@@ -4,21 +4,21 @@
    defines MENU_DRAW and includes this file, so the two are separate
    archive members and a program pays only for the one it calls.
 
-   (top_left, text, defaults, top_line, selected, rows)
+   (top_left, text, values, top_line, selected, rows)
    Arguments are read from the stack (top_left from AX under
    __FIRST_ARG_IN_AX__), so no static copies. AL = rows << 3 | type,
-   CX = top_line:selected, DX = top_left, SI = text, ES:DI = defaults
+   CX = top_line:selected, DX = top_left, SI = text, ES:DI = values
    (ES = DS; a 0 pointer becomes DI = 0xFFFF = none). */
 
 #if __FIRST_ARG_IN_AX__
 #define MENU_TEXT 2
-#define MENU_DEFAULTS 4
+#define MENU_VALUES 4
 #define MENU_TOP_LINE 6
 #define MENU_SELECTED 8
 #define MENU_ROWS 10
 #else
 #define MENU_TEXT 4
-#define MENU_DEFAULTS 6
+#define MENU_VALUES 6
 #define MENU_TOP_LINE 8
 #define MENU_SELECTED 10
 #define MENU_ROWS 12
@@ -47,7 +47,7 @@ _pofo_menu_show:
     push ds
     pop es
     mov si,MENU_TEXT[bx]
-    mov di,MENU_DEFAULTS[bx]
+    mov di,MENU_VALUES[bx]
     test di,di
     jnz .menu_es
     dec di
