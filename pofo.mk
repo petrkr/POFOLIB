@@ -32,13 +32,10 @@
 # your own sources with -I$(POFO_INC) and the same flags as the instance
 # they link against.
 #
-# Modules (src/<module>/*.c): screen box dialog menu edit tiny smartcable.
+# Modules (src/<module>/*.c): screen box dialog menu edit rom tiny smartcable.
 # POFO_MODULES (default: all) or the optional 4th argument (space
 # separated; empty means POFO_MODULES) selects what goes in the archive.
-# Dependencies between modules: dialog and edit call tiny_str_len /
-# tiny_str_copy, so tiny is added automatically when either is selected.
-# No other module depends on another (screen, box, menu, smartcable are
-# self-contained; tiny is a leaf).
+# Modules do not depend on each other; each is self-contained.
 #
 # BCC_FLAGS must match how your code is compiled (-C-c must be the same
 # on both sides). The hand-written asm keys off __CALLER_SAVES__ (skip
@@ -73,9 +70,8 @@ POFO_MODULES ?= $(POFO_ALL_MODULES)
 POFO_HDRS := $(wildcard $(POFO_DIR)/include/*.h) $(wildcard $(POFO_DIR)/src/*/*.h) \
     $(wildcard $(POFO_DIR)/src/*/*.inc)
 
-# $(call pofo_mods,MODULES): effective module list, tiny auto-added.
-pofo_mods = $(sort $(or $(strip $(1)),$(POFO_MODULES)) \
-    $(if $(filter dialog edit,$(or $(strip $(1)),$(POFO_MODULES))),tiny))
+# $(call pofo_mods,MODULES): effective module list.
+pofo_mods = $(sort $(or $(strip $(1)),$(POFO_MODULES)))
 
 # $(call pofo_cflags,BCC_FLAGS): flags plus the convention macros.
 pofo_cflags = $(1) $(if $(filter -C-c,$(1)),-D__CALLER_SAVES__=1) \
