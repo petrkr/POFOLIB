@@ -41,9 +41,11 @@ define com_rule
 $(call comname,$(1)): $(B)/progs/$(1).o $$(LIB)
 	$$(BCC) -0 -Md -o $$@ $$< $$(LIB)
 endef
+# -C-c programs use pofo_crt0 (-x) instead of bcc's DOS startup, which
+# needs SI preserved across main.
 define ccom_rule
-$(call ccomname,$(1)): $(B)/progsc/$(1).o $$(LIB_C)
-	$$(BCC) -0 -Md -o $$@ $$< $$(LIB_C)
+$(call ccomname,$(1)): $$(LIB_C_CRT0) $(B)/progsc/$(1).o $$(LIB_C)
+	$$(BCC) -0 -Md -x -o $$@ $$(LIB_C_CRT0) $(B)/progsc/$(1).o $$(LIB_C)
 endef
 $(foreach p,$(PROGS),$(eval $(call com_rule,$(p))))
 $(foreach p,$(CPROGS),$(eval $(call ccom_rule,$(p))))

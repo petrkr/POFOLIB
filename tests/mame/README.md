@@ -16,6 +16,8 @@ Prerequisites: MAME with the `pofo` ROM set (`MAME_ROMPATH`, default
     make -C tests mame          # all of the above (not part of `make -C tests`)
 
 Every program is built and tested in both calling conventions (`DEF`, `CC`).
+`CC` programs use `pofo_crt0` instead of bcc's DOS startup (see
+`docs/TESTING.md`, Variants).
 
 Results and artifacts: `build/run/<stamp>/` (`artifacts/<test>/`,
 `console.log`). `~/.mame` is never touched.

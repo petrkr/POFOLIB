@@ -196,6 +196,9 @@ seconds bound a hung run. Emulation runs `-nothrottle` unless
 **Variants.** The `Makefile` builds each program twice and links it against
 the matching library instance: `DEF` = `-0 -Md -O` -> `build/lib`,
 `<NAME>.COM`; `CC` = `-0 -Md -O -C-c -C-f` -> `build/libc`, `<NAME>C.COM`.
+`CC` programs link with `-x` and `src/pofo_crt0.c` as their startup:
+bcc's DOS startup needs SI preserved across `main`, which `-C-c` code does
+not guarantee.
 The `variant` fixture (`DEF`/`CC`) is requested by `com`/`run_com`, so every
 test using them runs for both builds (test ids end in `[DEF]`/`[CC]`) with the
 same expectations; `Com.start("TFOO")` takes the base name and runs the
