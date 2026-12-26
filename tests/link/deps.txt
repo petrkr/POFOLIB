@@ -4,7 +4,7 @@ dialog/pofo__dialog_show.o:
 dialog/pofo_dialog_extent.o:
 dialog/pofo_error_dialog.o: pofo__dialog_show
 dialog/pofo_message_dialog.o: pofo__dialog_show
-edit/pofo_line_edit.o: tiny_str_copy tiny_str_len
+edit/pofo_line_edit.o:
 menu/pofo_menu_draw.o:
 menu/pofo_menu_getsize.o:
 menu/pofo_menu_show.o:
