@@ -1,6 +1,6 @@
 #include "pofo_screen.h"
 
-/* Same as the upstream BCC gotoxy() implementation. */
+/* INT 10h/AH=02h set cursor position: x = column, y = row, page 0 (BH). */
 void pofo_gotoxy(x, y)
 int x;
 int y;
