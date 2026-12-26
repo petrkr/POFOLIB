@@ -287,6 +287,7 @@ def test_menu_pick(com):
 | --- | --- | --- |
 | `MAME` | `mame` | MAME binary |
 | `MAME_ROMPATH` | `~/.mame/roms` | ROM path (must contain `pofo/`) |
+| `POFO_MAME_SMARTCABLE` | unset | path to a MAME build with the smartcable expansion device; runs the session with it and `-exp smartcable`, enabling `test_smartcable.py` (skipped when unset) |
 | `MAME_WINDOW` | unset | `1`: `-window` instead of `-video none` |
 | `MAME_THROTTLE` | unset | `1`: real speed instead of `-nothrottle` |
 | `MAME_TIMEOUT` | `240` | Lua watchdog seconds; pytest kills MAME 30 s later |

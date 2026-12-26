@@ -14,12 +14,12 @@ screen/pofo_screen_restore.o:
 screen/pofo_screen_save.o:
 screen/pofo_set_cursor_mode.o:
 smartcable/smartcable__call.o:
-smartcable/smartcable_close.o: smartcable__call
-smartcable/smartcable_exchange.o: smartcable_close smartcable_open smartcable_receive smartcable_send smartcable_wait_500ms
-smartcable/smartcable_open.o: smartcable__call
-smartcable/smartcable_receive.o: smartcable__call smartcable__count
+smartcable/smartcable_close.o: smartcable__call0
+smartcable/smartcable_exchange.o: smartcable__call smartcable__call0 smartcable__receive_r
+smartcable/smartcable_open.o: smartcable__call0
+smartcable/smartcable_receive.o: smartcable__call
 smartcable/smartcable_send.o: smartcable__call
-smartcable/smartcable_wait_500ms.o: smartcable__call
+smartcable/smartcable_wait_500ms.o: smartcable__call0
 tiny/tiny_con_puts.o: tiny_con_write tiny_str_len
 tiny/tiny_con_write.o:
 tiny/tiny_fmt.o: tiny__put_hex2_r tiny__put_udec_r
