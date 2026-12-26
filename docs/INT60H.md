@@ -34,9 +34,8 @@ ep_hit  dw ?    ; initial keypress processed before reading user input (char pre
 ep_tit  dw ?    ; far ptr to box title+prompt: db 'TITLE',0,'PROMPT',0,0
         dw ?
 ep_exit dw ?    ; FAR ptr (seg:off, 2 words) to array of exit keycodes
-        dw ?    ;   (see KEYCODES below). CONFIRMED far by hands-on test
-                ;   (tools/wiretest/LEDIT.asm, int60h01.md) - this source
-                ;   page's original text showed only one "dw ?" line
+        dw ?    ;   (see KEYCODES below). CONFIRMED far by hands-on test -
+                ;   the source page's original text showed only one "dw ?" line
                 ;   here, which reads as near/single-word, but that is
                 ;   WRONG: treating it as near shifts every field after
                 ;   it by 2 bytes and crashes (MAME "unmapped program
@@ -66,15 +65,12 @@ Notes:
 5. If a box is specified, 2 bytes are subtracted from `wid` for editing.
 6. A prompt similarly reduces the usable play area.
 
-**Working reference**: see `int60h01.md` at the repo root for a
-confirmed-working descriptor (field values, exit-key list, both
-callbacks) and `tools/wiretest/LEDIT.asm` for a from-scratch pure-NASM
-test built from it. Two points worth knowing before touching this call
-again: `ep_fn`'s getkey callback must use **BIOS int 16h AH=00h**, not
-DOS int 21h AH=08h (which failed here even though it's the reliable
-choice for getch() elsewhere in this project); and "cursor flicker/jumps
-during editing" is confirmed normal ROM behavior (also seen in the
-native File Server filename editor), not a bug.
+**Tested behaviour**: `ep_fn`'s getkey callback must use **BIOS int 16h
+AH=00h**, not DOS int 21h AH=08h (which fails here). The ROM needs **SI
+and DS preserved** across the getkey callback (BX, CX, DX and DI may
+change; tested in MAME). "Cursor flicker/jumps during editing" is normal
+ROM behavior (also seen in the native File Server filename editor), not
+a bug.
 
 ## INT 60h / 02h - Get current application
 Input: DL = 0xFF (-1).
@@ -134,7 +130,7 @@ Output: none documented (the page's stated output "DS:DX version string"
   is a copy-paste artifact from AH=00h, not real - confirmed by prior
   pofo_screen_save/restore hardware testing: this call has no output
   registers of interest).
-This is what pofo_screen_save/pofo_screen_restore (ccode/pofo.c) wrap
+This is what pofo_screen_save/pofo_screen_restore wrap
 (AL values there are 0x00 save-chars-only / 0x02 restore-chars-only,
 matching this doc exactly).
 
@@ -165,12 +161,11 @@ once an item is picked, the box becomes single-line and control returns to
 caller - the ROM does NOT auto-restore the screen underneath, same
 save/restore burden as AH=12h.
 
-**Confirmed by hands-on testing (ccode/menutest.c, 2026-09-24/25):**
+**Confirmed by hands-on testing:**
 - `AL=0x01` (type=1, depth=0) with a static SI pointer needs `mov si,#_label`
   (the `#` prefix, address-of) - `mov si,_label` without `#` reads the first
   bytes of the buffer as an address instead, corrupting memory (garbled
-  boxes, Atari beep/hang). Same root cause as the earlier src_save/restore
-  bug. `es` can't take an immediate directly - load a register first
+  boxes, Atari beep/hang). `es` can't take an immediate directly - load a register first
   (`mov di,#0xFFFF` then `mov es,di`) when DI=0xFFFF (no defaults text).
 - Selection loop genuinely blocks until ESC or Enter; cursor navigation
   (arrows) and blinking cursor work as expected. AL=0 (single-line) truly
@@ -200,8 +195,7 @@ save/restore burden as AH=12h.
   any breadcrumb/nesting behavior is entirely the caller's responsibility
   in C, same as the save/restore burden above.
 
-**AH=10h confirmed working exactly as documented** (ccode/menutest.c,
-2026-09-25): for a 4-item menu (title "Sample menu" + Item1/2/3) called
+**AH=10h confirmed working exactly as documented**: for a 4-item menu (title "Sample menu" + Item1/2/3) called
 with DX=top_left=POFO_COORD(2,2), got back AH=AL=0x04 (4 items incl.
 title - correct), BX=0x4B (75 bytes), CX=0x0610 (bottom_right =
 POFO_COORD(6,16)). Cross-checked: width = 16-2+1 = 15 cols, height =
@@ -219,7 +213,7 @@ Computes screen-save byte count and box extent for a menu without drawing
 it. Width assumed = max(menu item width) + max(default width). **DX is
 destroyed by this call** - reload before AH=0Fh if reusing the variable.
 Use this to get the exact save-buffer size/bottom_right for a menu instead
-of computing it by hand (contrast with pofo_dialog_extent in ccode/pofo.c,
+of computing it by hand (contrast with pofo_dialog_extent,
 hand-computed for AH=12h message dialogs since no AH=10h-equivalent exists
 for those).
 
