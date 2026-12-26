@@ -33,10 +33,14 @@ all: $(CARD)
 
 $(B)/progs/%.o: $(PROGDIR)/%.c $(POFO_HDRS) $(wildcard $(PROGDIR)/*.h)
 	@mkdir -p $(@D)
-	$(BCC) $(FLAGS) -I$(POFO_INC) -I$(PROGDIR) -c -o $@ $<
+	$(BCC) $(FLAGS) $(ANSI) -I$(POFO_INC) -I$(PROGDIR) -c -o $@ $<
 $(B)/progsc/%.o: $(PROGDIR)/%.c $(POFO_HDRS) $(wildcard $(PROGDIR)/*.h)
 	@mkdir -p $(@D)
-	$(BCC) $(call pofo_cflags,$(FLAGS_C)) -I$(POFO_INC) -I$(PROGDIR) -c -o $@ $<
+	$(BCC) $(call pofo_cflags,$(FLAGS_C)) $(ANSI) -I$(POFO_INC) -I$(PROGDIR) -c -o $@ $<
+
+# Programs using the POFO_MENU_* macros need adjacent string literal
+# concatenation, i.e. bcc -ansi.
+$(B)/progs/t_menud.o $(B)/progsc/t_menud.o: ANSI := -ansi
 
 define com_rule
 $(call comname,$(1)): $(B)/progs/$(1).o $$(LIB)

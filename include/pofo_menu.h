@@ -3,6 +3,17 @@
 
 #include "pofo.h"
 
+/* Menu text built by the compiler (no run-time cost):
+     static char text[] = POFO_MENU_TITLE("Main")
+         POFO_MENU_ITEM("Open")
+         POFO_MENU_ITEM("Exit");
+   gives "Main\0Open\0Exit\0\0" (the final \0 is the literal's own).
+   Relies on adjacent string literal concatenation: compile the files
+   that use these macros with bcc -ansi. Defining them costs nothing;
+   without -ansi only a use fails, with a compile error. */
+#define POFO_MENU_TITLE(s) s "\0"
+#define POFO_MENU_ITEM(s) s "\0"
+
 /* INT 60h/AH=10h Box Area Calculation:
    pofo_menu_getsize(top_left, text, defaults, bottom_right_out).
    text is title\0item1\0...\0\0; top_left uses POFO_COORD(). defaults
