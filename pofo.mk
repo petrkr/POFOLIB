@@ -20,7 +20,13 @@
 #     prog.com: prog.o $(LIBPOFO_COM)
 #         $(BCC) -0 -Md -o $@ prog.o $(LIBPOFO_COM)
 #
-# Each call defines $(VAR) = BUILD_DIR/libpofo.a plus its rules (objects
+#     # -C-c .COM: link $(VAR_CRT0) first, with -x (see src/pofo_crt0.c):
+#     progf.com: $(LIBPOFO_COM_F_CRT0) progf.o $(LIBPOFO_COM_F)
+#         $(BCC) -0 -Md -x -o $@ $(LIBPOFO_COM_F_CRT0) progf.o $(LIBPOFO_COM_F)
+#
+# Each call defines $(VAR) = BUILD_DIR/libpofo.a, $(VAR_CRT0) =
+# BUILD_DIR/pofo_crt0.o (.COM startup, not in the archive; built only
+# when used) plus their rules (objects
 # land in BUILD_DIR/<module>/), so a project can have any number of
 # instances with different flags; give each its own BUILD_DIR. Compile
 # your own sources with -I$(POFO_INC) and the same flags as the instance
@@ -84,6 +90,11 @@ $(1)_OBJS := $$(patsubst $$(POFO_DIR)/src/%.c,$(2)/%.o,$$($(1)_SRC))
 $$($(1)_OBJS): $(2)/%.o: $$(POFO_DIR)/src/%.c $$(POFO_HDRS)
 	@mkdir -p $$(@D)
 	$$(BCC) $$(call pofo_cflags,$(3)) -I$$(POFO_INC) -c -o $$@ $$<
+
+$(1)_CRT0 := $(2)/pofo_crt0.o
+$$($(1)_CRT0): $$(POFO_DIR)/src/pofo_crt0.c
+	@mkdir -p $$(@D)
+	$$(BCC) $$(call pofo_cflags,$(3)) -c -o $$@ $$<
 
 $$($(1)): $$($(1)_OBJS)
 	rm -f $$@
