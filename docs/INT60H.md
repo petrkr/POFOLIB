@@ -192,6 +192,18 @@ save/restore burden as AH=12h.
   doesn't defensively clip for the smaller native mode. **Always set an
   explicit depth limit sized to the available on-screen rows when running
   in 40x8 mode** - don't rely on AL depth=0.
+- **Width is not clipped either (tested in MAME).** Box layout: border,
+  space, item, space, value, space, border, i.e. bottom-right col =
+  top_left col + max(item) + max(value) + 4 (AH=10h returns exactly that,
+  even past the screen; values are right-aligned in their column). In
+  40x8 mode the ROM writes the screen linearly, so anything past col 39
+  wraps onto the next rows and wrecks the box (the hidden part is not
+  reachable, the garbage stays after ESC); a right border at col 39 still
+  fits, one column more already breaks it. In Static/Tracked PC mode
+  (logical 80x25, see docs/INT61H.md) the whole box is drawn on the
+  virtual screen and the part outside the 40x8 window is reached with
+  Alt+cursor. Fit the box to INT 61h/AH=0Dh's logical width: check the
+  AH=10h bottom-right col < logical columns.
 - The ROM has no submenu/nesting logic of its own: calling AH=0Fh a second
   time (e.g. after a non-ESC selection) just draws an independent second
   menu whereever DX points (tested with two menus side by side, not
