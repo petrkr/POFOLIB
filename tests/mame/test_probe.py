@@ -18,6 +18,6 @@ def test_rom_register_probe(com, run_dir):
         f.write("call:SI DI BP DS ES SS\n")
         for k, v in table.items():
             f.write(f"{k}:{' '.join(v)}\n")
-    assert set(table) == {"08s", "08r", "09", "10", "12", "14", "0F", "61F", "01"}
+    assert set(table) == {"08s", "08r", "09", "10", "12", "14", "0F", "61F", "61D", "61E", "61e", "01"}
     for name, flags in table.items():
         assert flags == "======", f"{name}: {flags} (SI DI BP DS ES SS)"

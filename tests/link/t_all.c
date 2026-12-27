@@ -22,6 +22,8 @@ int main()
     pofo_clear_screen();
     pofo_set_cursor_mode(POFO_CURSOR_BLOCK);
     pofo_gotoxy(1, 2);
+    n = pofo_screen_size();
+    n = pofo_screen_mode(POFO_SCREEN_40X8);
     pofo_screen_save(POFO_COORD(0, 0), POFO_COORD(1, 9), save);
     pofo_screen_restore(POFO_COORD(0, 0), POFO_COORD(1, 9), save);
     pofo_draw_box(POFO_COORD(0, 0), POFO_COORD(3, 9));

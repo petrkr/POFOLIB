@@ -11,8 +11,10 @@ menu/pofo_menu_show.o:
 rom/pofo_rom_version.o:
 screen/pofo_clear_screen.o:
 screen/pofo_gotoxy.o:
+screen/pofo_screen_mode.o:
 screen/pofo_screen_restore.o:
 screen/pofo_screen_save.o:
+screen/pofo_screen_size.o:
 screen/pofo_set_cursor_mode.o:
 smartcable/smartcable__call.o:
 smartcable/smartcable_close.o: smartcable__call0

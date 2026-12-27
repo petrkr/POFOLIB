@@ -172,6 +172,9 @@ int main()
     probe("12", 0x60, 0x1200, 0, 1, POFO_COORD(1, 2), (unsigned int)dtext, SENT_DI, s);
     pofo_screen_restore(T_AREA_TL, T_AREA_BR, area);
     probe("61F", 0x61, 0x0F01, 1, 0, 0, SENT_SI, SENT_DI, s);
+    probe("61D", 0x61, 0x0D00, 0, 0, 0, SENT_SI, SENT_DI, s);
+    probe("61E", 0x61, 0x0E00, 0, 0, 0, SENT_SI, SENT_DI, s);
+    probe("61e", 0x61, 0x0E01, 0, 0, 1, SENT_SI, SENT_DI, s);
     probe("14", 0x60, 0x1400, 0, 1, POFO_COORD(1, 2), (unsigned int)etext, SENT_DI, s);
     pofo_screen_restore(T_AREA_TL, T_AREA_BR, area);
     probe("0F", 0x60, 0x0F01, 0, 0, POFO_COORD(1, 2), (unsigned int)mtext, 0xFFFF, s);
