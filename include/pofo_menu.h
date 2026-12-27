@@ -23,7 +23,10 @@
    text is title\0item1\0...\0\0; top_left uses POFO_COORD(). values
    is value1\0value2\0...\0\0, one per item (no title entry), each
    shown right of its item (e.g. the item's current setting); 0 for
-   none. The box is sized for both. Returns bytes needed for a
+   none. The box is sized for both. The ROM does not clip the width:
+   in 40x8 mode a box past column 39 wraps and garbles the screen, so
+   keep COORD_COL(*bottom_right_out) < COORD_COL(pofo_screen_size())
+   (see docs/INT60H.md). Returns bytes needed for a
    pofo_screen_save buffer covering this menu; *bottom_right_out gets
    the menu's bottom_right (POFO_COORD()). No hierarchy/nesting logic -
    this is one menu, one call. Caller must still call

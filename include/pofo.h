@@ -59,5 +59,6 @@ enum pofo_cursor_mode {
 #define POFO_EDIT_TEXT_TOO_LONG -2
 #define POFO_NO_MEMORY -1
 #define POFO_INVALID_CURSOR_MODE -1
+#define POFO_INVALID_SCREEN_MODE -1
 
 #endif
