@@ -18,7 +18,8 @@
 #define POFO_MENU_ITEM(s) s "\0"
 #define POFO_MENU_VALUE(s) s "\0"
 
-/* INT 60h/AH=10h Box Area Calculation:
+/* Size of the box pofo_menu_show draws (computed here; INT 60h/AH=10h
+   gets the width wrong when values are used, see docs/INT60H.md):
    pofo_menu_getsize(top_left, text, values, bottom_right_out).
    text is title\0item1\0...\0\0; top_left uses POFO_COORD(). values
    is value1\0value2\0...\0\0, one per item (no title entry), each

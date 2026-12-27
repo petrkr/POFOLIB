@@ -42,3 +42,27 @@ def test_menu_values(com):
     rows = com.finish()
     assert rows[0] == "SEL 0 1", list(rows)
     assert rows[1] == "BR %u %u" % extent, list(rows)
+
+
+
+@pytest.mark.parametrize("case", [
+    "A",    # items + values
+    "B",    # items only
+    "C",    # single item "A"
+    "D",    # item "A" + value "B"
+])
+def test_menu_long_title(com, case):
+    """Title ("Network setting X", 17 chars) longer than the items:
+    pofo_menu_getsize must match the box AH=0Fh draws."""
+    com.start("TMENUT")
+    drawn = None
+    for c in "ABCD":
+        shown = com.snap(com.wait("setting " + c), "menu_" + c)
+        if c == case:
+            drawn = shown.box_extent(1, 2)
+            snap_text = shown.text()
+        com.key("esc")
+    rows = com.finish()
+    got = next(r for r in rows if r.startswith(case + " "))
+    print("\n%s drawn %s getsize %s" % (case, drawn, got))
+    assert got == "%s %u %u" % ((case,) + drawn), (snap_text, list(rows))

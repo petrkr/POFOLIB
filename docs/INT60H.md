@@ -192,18 +192,21 @@ save/restore burden as AH=12h.
   doesn't defensively clip for the smaller native mode. **Always set an
   explicit depth limit sized to the available on-screen rows when running
   in 40x8 mode** - don't rely on AL depth=0.
-- **Width is not clipped either (tested in MAME).** Box layout: border,
-  space, item, space, value, space, border, i.e. bottom-right col =
-  top_left col + max(item) + max(value) + 4 (AH=10h returns exactly that,
-  even past the screen; values are right-aligned in their column). In
-  40x8 mode the ROM writes the screen linearly, so anything past col 39
-  wraps onto the next rows and wrecks the box (the hidden part is not
-  reachable, the garbage stays after ESC); a right border at col 39 still
-  fits, one column more already breaks it. In Static/Tracked PC mode
-  (logical 80x25, see docs/INT61H.md) the whole box is drawn on the
-  virtual screen and the part outside the 40x8 window is reached with
-  Alt+cursor. Fit the box to INT 61h/AH=0Dh's logical width: check the
-  AH=10h bottom-right col < logical columns.
+- **Box geometry drawn by AH=0Fh (from the ROM code, tested in MAME).**
+  m = max(strlen(title), strlen(items)), n = number of items. Without
+  values: right col = left + m + 3. With values: right col = left + m +
+  max(strlen(values)) + 4 (border, space, item column m wide, space,
+  value column, space, border; values right-aligned). Bottom row = top +
+  n + 1; the AL row limit can make it shorter. Control characters below
+  20h in values count as 2 columns.
+- **Width is not clipped (tested in MAME).** In 40x8 mode the ROM writes
+  the screen linearly, so anything past col 39 wraps onto the next rows
+  and wrecks the box (the hidden part is not reachable, the garbage stays
+  after ESC); a right border at col 39 still fits, one column more
+  already breaks it. In Static/Tracked PC mode (logical 80x25, see
+  docs/INT61H.md) the whole box is drawn on the virtual screen and the
+  part outside the 40x8 window is reached with Alt+cursor. Fit the box
+  to INT 61h/AH=0Dh's logical width: right col < logical columns.
 - The ROM has no submenu/nesting logic of its own: calling AH=0Fh a second
   time (e.g. after a non-ESC selection) just draws an independent second
   menu whereever DX points (tested with two menus side by side, not
@@ -226,12 +229,17 @@ Output: AH = AL = number of items (including title), BX = number of bytes
   needed to save the screen for this menu (excludes attributes), CX =
   bottom-right of box.
 Computes screen-save byte count and box extent for a menu without drawing
-it. Width assumed = max(menu item width) + max(value width). **DX is
-destroyed by this call** - reload before AH=0Fh if reusing the variable.
-Use this to get the exact save-buffer size/bottom_right for a menu instead
-of computing it by hand (contrast with pofo_dialog_extent,
-hand-computed for AH=12h message dialogs since no AH=10h-equivalent exists
-for those).
+it. **DX is destroyed by this call.** Reads only DX, DS:SI and ES:DI (AL,
+BX, CX are ignored; from the ROM code, tested in MAME).
+**Its width does not match AH=0Fh when values are used** (from the ROM
+code, tested in MAME): AH=10h uses max(maxItem + maxValue + 1,
+title + 1) + 4 columns, where maxItem excludes the title, while AH=0Fh
+draws max(title, items) + maxValue + 5. A title longer than the items
+therefore makes AH=10h's box too narrow (e.g. title 16, items 7, value 5:
+AH=10h 21 columns, drawn 26). Without values, or with a title no longer
+than the longest item, both agree. BX is rows x AH=10h's own columns.
+pofo_menu_getsize does not call AH=10h; it computes the AH=0Fh geometry
+(see AH=0Fh above).
 
 ## INT 60h / 12h - Message windows
 Input: BH = video page number, DX = top left of box, DS:SI = message text
