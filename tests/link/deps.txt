@@ -4,6 +4,10 @@ dialog/pofo__dialog_show.o:
 dialog/pofo_dialog_extent.o:
 dialog/pofo_error_dialog.o: pofo__dialog_show
 dialog/pofo_message_dialog.o: pofo__dialog_show
+disk/pofo_disk_format.o:
+disk/pofo_disk_setsize.o:
+disk/pofo_disk_size.o:
+disk/pofo_disk_valid.o:
 edit/pofo_line_edit.o:
 event/pofo_event__hook.o:
 event/pofo_event_done.o: pofo_event__h10 pofo_event__h16 pofo_event__hook
