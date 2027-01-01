@@ -8,6 +8,7 @@
 #include "pofo_gfx.h"
 #include "pofo_pff.h"
 #include "pofo_event.h"
+#include "pofo_sound.h"
 #include "tiny.h"
 #include "smartcable.h"
 
@@ -64,6 +65,11 @@ int main()
 
     n = pofo_event_init(POFO_EV_SCREEN_MODE, 0);
     n = pofo_event_done(POFO_EV_ALL);
+
+    pofo_sound_effect(POFO_SOUND_BEEP);
+    pofo_sound_tone(0x30, 10);
+    pofo_sound_dial("123");
+    n = pofo_sound_state(POFO_SOUND_MUTE, -1);
 
     n = tiny_str_len(buf);
     tiny_str_copy(buf, "abc");

@@ -46,6 +46,10 @@ smartcable/smartcable_open.o: smartcable__call0
 smartcable/smartcable_receive.o: smartcable__call
 smartcable/smartcable_send.o: smartcable__call
 smartcable/smartcable_wait_500ms.o: smartcable__call0
+sound/pofo_sound_dial.o:
+sound/pofo_sound_effect.o:
+sound/pofo_sound_state.o:
+sound/pofo_sound_tone.o:
 tiny/tiny_con_puts.o: tiny_con_write tiny_str_len
 tiny/tiny_con_write.o:
 tiny/tiny_fmt.o: tiny__put_hex2_r tiny__put_udec_r

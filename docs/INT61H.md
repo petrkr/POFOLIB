@@ -86,6 +86,93 @@ Alt+cursor.
 Tested in MAME: right 3 -> position 0,3, then down 2 -> 2,3 in both
 Static and Tracked; AX and DX unchanged. Left/up only partly confirmed.
 
+## INT 61h / 15h - Sound generation
+
+Input: AH = 15h; AL = 0 key click, 1 beep, 2 alarm. No output. The guide
+warns that sound can draw a high current and that the alarm times out
+after about 15 seconds.
+
+Tested in MAME: the call blocks until the sound ends (beep 250.9 ms of
+emulated time).
+
+Wrapped by pofo_sound_effect().
+
+## INT 61h / 16h - Melody tone generator
+
+Input: AH = 16h; CX = length in 10 ms units; DL = tone code (PCD3311T
+6-bit codes, table below). No output.
+
+| code | note | Hz |
+|---|---|---|
+| 30h | D#5 | 622.3 |
+| 31h | E5 | 659.3 |
+| 32h | F5 | 698.5 |
+| 33h | F#5 | 740.0 |
+| 34h | G5 | 784.0 |
+| 35h | G#5 | 830.6 |
+| 36h | A5 | 880.0 |
+| 37h | A#5 | 932.3 |
+| 38h | B5 | 987.8 |
+| 39h | C6 | 1046.5 |
+| 3Ah | C#6 | 1108.7 |
+| 29h | D6 | 1174.7 |
+| 3Bh | D#6 | 1244.5 |
+| 3Ch | E6 | 1318.5 |
+| 3Dh | F6 | 1396.9 |
+| 0Eh | F#6 | 1480.0 |
+| 3Eh | G6 | 1568.0 |
+| 2Ch | G#6 | 1661.2 |
+| 3Fh | A6 | 1760.0 |
+| 04h | A#6 | 1864.7 |
+| 05h | B6 | 1975.5 |
+| 25h | C7 | 2093.0 |
+| 2Fh | C#7 | 2217.5 |
+| 06h | D7 | 2349.3 |
+| 07h | D#7 | 2489.0 |
+
+The codes are not ordered by pitch; they are copied from the scanned
+guide page (checked against the page image, the text extraction of it
+is garbled).
+
+Tested in MAME: 100 x 10 ms blocks for 1001.4 ms. Only code 30h was
+played; the table was not verified.
+
+Wrapped by pofo_sound_tone().
+
+## INT 61h / 17h - Dial number
+
+Input: AH = 17h; DS:SI = string, CX = its length. Valid characters are
+0-9 A-D * # (letters upper case). No output.
+
+Tested in MAME: "123" blocks for 611.4 ms with the default DTMF
+duration (see 18h), i.e. it blocks until the last tone ends.
+
+Wrapped by pofo_sound_dial() (the length is counted by the wrapper).
+
+## INT 61h / 18h - Sound settings
+
+Input: AH = 18h; AL = 0/1 mute, 2/3 key click, 4/5 bleep, 6/7 alarm,
+8/9 DTMF tone duration; even = get, odd = set.
+
+AL = 0..7: on/off flags, bits 10h (mute), 20h (key click), 40h (bleep)
+and 80h (alarm) of the byte at 0040:0126; a set bit means OFF. Get
+returns DL = 0 (off) or 1 (on) and leaves DH untouched; set with
+DL = 0 sets the bit (off), nonzero clears it (on).
+
+AL = 8/9: the full 16-bit DX is read from / written to the word at
+0040:019B. It is the busy-wait loop count per DTMF tone (`mov cx,[19Bh]`
+/ `loop $` in the ROM); 0 means 65536 iterations. Boot default 72E3h
+(29411).
+
+The Tech Ref's DL 0/1 on/off description is wrong for AL = 8/9.
+
+Tested in MAME: after boot 0/2/4/6 return 1 and 8 returns 29411. Set
+followed by get returns the set value for all five. With the default
+duration dial("123") takes 611 ms; DX = 0 takes 1361 ms.
+
+Wrapped by pofo_sound_state() (-1 = query only; what 0..4 = the five
+pairs; DX is cleared before the get, so 0..3 return 0/1).
+
 ## INT 61h / 20h - Revectoring of INT 9h
 
 Input: AH = 20h; AL = 0 get, AL = 1 set with DL = 0 disable, 1 enable.
