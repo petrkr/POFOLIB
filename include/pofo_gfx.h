@@ -17,11 +17,26 @@
 #define POFO_GFX_ROW_BYTES  30
 #define POFO_GFX_VRAM_SEG   0xB000
 
-/* Drawing modes. */
-#define POFO_GFX_CLR 0   /* light */
-#define POFO_GFX_SET 1   /* dark */
-#define POFO_GFX_XOR 2   /* invert */
-#define POFO_GFX_PAT 3   /* pattern, see pofo_gfx_pattern (fill only) */
+/* Buffers for pofo_gfx_target. */
+#define POFO_GFX_FRONT 0        /* the front copy at B000:0000 */
+#define POFO_GFX_BACK  0x0780   /* back buffer 0780h-0EFFh */
+
+/* Drawing modes. Every drawing function draws "source pixels through a
+   mask"; the mode says what happens to the source pixels:
+     CLR   become light            SET   become dark
+     XOR   are inverted            PAT   take the pattern (pofo_gfx_pattern)
+     COPY  the whole cell / area is written: source pixels dark, the
+           rest of it light
+   The source is the rectangle (fill, hline, vline, rect, pixel), the
+   glyph pixels (text) or the dark bits (bitmap). Pixels outside the
+   source / mask / clip are never touched, except by COPY inside the
+   text cell or the bitmap mask. Values above POFO_GFX_COPY behave as
+   POFO_GFX_COPY in every function. */
+#define POFO_GFX_CLR  0
+#define POFO_GFX_SET  1
+#define POFO_GFX_XOR  2
+#define POFO_GFX_PAT  3
+#define POFO_GFX_COPY 4
 
 /* pofo_gfx_mode(on): 1 = graphics mode, 0 = text mode (INT 10h). */
 void pofo_gfx_mode();
@@ -51,7 +66,8 @@ void pofo_gfx_hline();
 void pofo_gfx_vline();
 
 /* pofo_gfx_fill(x, y, width, height, mode): filled rectangle, byte-wise
-   with edge masks (mode POFO_GFX_PAT: pattern instead of a solid colour). pofo_gfx_rect: same arguments, 1 pixel outline. */
+   with edge masks (the whole rectangle is the source, so COPY = SET). pofo_gfx_rect:
+   same arguments, 1 pixel outline. */
 void pofo_gfx_fill();
 void pofo_gfx_rect();
 
@@ -82,17 +98,19 @@ void pofo_gfx_rect();
 int pofo_gfx_font();
 
 /* pofo_gfx_text(x, y, string, mode): draws with the current font, cell
-   by cell (advance = cell width), transparent background. SET draws dark
-   glyph pixels, CLR light ones, XOR inverts them (use CLR or XOR on a
-   dark bar for light text). Codes outside first..last print '?' (or the
-   first glyph if '?' is not in the font). Mode POFO_GFX_PAT (or any value
-   above 2) behaves as XOR. */
+   by cell (advance = cell width). The source pixels are the glyph
+   pixels: SET dark, CLR light, XOR inverted, PAT pattern (use CLR or XOR
+   on a dark bar for light text). COPY is opaque text: the whole cell
+   (clipped) is written, glyph dark, background light. Codes outside
+   first..last print '?' (or the first glyph if '?' is not in the font). */
 void pofo_gfx_text();
 
-/* pofo_gfx_bitmap(x, y, w, h, bits, mask): draws a w x h bitmap at (x, y),
-   clipped: h rows of (w + 7) / 8 bytes, leftmost pixel = bit 7. bits: 1 =
-   dark. mask (same layout, or 0): 1 = the pixel is drawn (dark or light),
-   0 = the pixel underneath stays; mask 0 = all pixels drawn. */
+/* pofo_gfx_bitmap(x, y, w, h, bits, mask, mode): draws a w x h bitmap at
+   (x, y), clipped: h rows of (w + 7) / 8 bytes, leftmost pixel = bit 7.
+   bits: 1 = dark. mask (same layout, or 0): 1 = the pixel takes part,
+   0 = the pixel underneath stays; mask 0 = all pixels. The source
+   pixels are the dark bits inside the mask: CLR / SET / XOR / PAT act on
+   them only; COPY draws the dark and the light pixels inside the mask. */
 void pofo_gfx_bitmap();
 
 /* pofo_gfx_text_w(string): width in pixels in the current font. */
@@ -102,9 +120,9 @@ int pofo_gfx_text_w();
 int pofo_gfx_line_pitch();
 
 /* pofo_gfx_target(offset): VRAM offset (in segment B000h) that all drawing
-   functions write to. Default 0 = the front copy itself (direct drawing).
-   With a non-zero target (e.g. 0x0780, a 1920 B back buffer that must not
-   overlap 0000-077Fh) drawing goes to the back buffer. */
+   functions write to. Default POFO_GFX_FRONT = 0 = the front copy itself (direct drawing).
+   With a non-zero target (POFO_GFX_BACK = 0x0780, a 1920 B back buffer that
+   must not overlap 0000-077Fh) drawing goes to the back buffer. */
 void pofo_gfx_target();
 
 /* pofo_gfx_flush(y0, y1): sends buffer rows y0..y1 (inclusive, clipped)

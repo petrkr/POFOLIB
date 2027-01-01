@@ -1,21 +1,24 @@
 /* SPDX-License-Identifier: MIT */
 #include "pofo_gfx.h"
 
-/* pofo_gfx_bitmap(x, y, w, h, bits, mask): draws a w x h bitmap, h rows
+/* pofo_gfx_bitmap(x, y, w, h, bits, mask, mode): draws a w x h bitmap, h rows
    of (w + 7) / 8 bytes (leftmost pixel = bit 7), clipped to the clip
-   rectangle. bits 1 = dark; mask 1 = pixel drawn (dark or light), 0 =
-   keep what is there; mask 0 (null pointer) = every pixel drawn. The
-   mask rows follow the same layout. Assembler, column by column: the
+   rectangle. bits 1 = dark; mask 1 = pixel drawn, 0 = keep what is
+   there; mask 0 (null pointer) = every pixel. The mask rows follow the
+   same layout. mode: the source pixels are the dark bits inside the
+   mask: 0 CLR, 1 SET, 2 XOR, 3 PAT (pattern byte of the absolute row);
+   4 COPY draws the dark and the light pixels inside the mask; values
+   above 4 = COPY. Assembler, column by column: the
    clip word of a column (two destination bytes) and the shift are
    computed once, every row is then one word read-modify-write
-   dst ^= ((dst ^ bits) & mask) on the bytes shifted by (x & 7). Pixels
+   dst = dst & ~A | B (dst ^= ((dst ^ bits) & mask) for COPY) on the bytes shifted by (x & 7). Pixels
    outside the clip get mask 0, so an access that reaches a neighbouring
    byte (or the byte before the first row) changes nothing. Frame: LX x,
    LBPR bytes per row, LR0 first row, LN rows, LROW VRAM offset of the
    first row, LTM mask of the last byte of a row (width not a multiple of
    8), LWC clip word, LSB / LMB bits / mask pointer of the first row,
    LMS mask row stride (0 without mask: the mask is a constant FFh), LC
-   column, LPX its first pixel, LRC rows left, LFF the constant mask FFh. */
+   column, LPX its first pixel, LRC rows left, LFF the constant mask FFh, LMD mode, LY0 / LY first / current absolute row. */
 
 #if __FIRST_ARG_IN_AX__
 #define A_Y 4
@@ -23,6 +26,7 @@
 #define A_H 8
 #define A_B 10
 #define A_K 12
+#define A_M 14
 #else
 #define A_X 4
 #define A_Y 6
@@ -30,6 +34,7 @@
 #define A_H 10
 #define A_B 12
 #define A_K 14
+#define A_M 16
 #endif
 #define LX -2
 #define LBPR -4
@@ -46,6 +51,9 @@
 #define LPX -24
 #define LRC -26
 #define LFF -28
+#define LMD -30
+#define LY0 -32
+#define LY -34
 
 #asm
     .text
@@ -53,7 +61,7 @@
 _pofo_gfx_bitmap:
     push bp
     mov bp,sp
-    sub sp,#28
+    sub sp,#34
 #if !__CALLER_SAVES__
     push si
     push di
@@ -106,6 +114,11 @@ _pofo_gfx_bitmap:
     mul dx
     add ax,[_pofo_gfx__tgt]
     mov LROW[bp],ax
+    mov ax,bx
+    add ax,LR0[bp]
+    mov LY0[bp],ax
+    mov al,A_M[bp]
+    mov LMD[bp],al
 ! bits / mask pointer of row r0
     mov ax,LR0[bp]
     mov dx,LBPR[bp]
@@ -195,6 +208,8 @@ _pofo_gfx_bitmap:
     and cl,#7
     mov ax,LN[bp]
     mov LRC[bp],ax
+    mov ax,LY0[bp]
+    mov LY[bp],ax
 .bm_row:
     mov ch,[si]
     mov ah,[bx]
@@ -209,13 +224,46 @@ _pofo_gfx_bitmap:
     xor al,al
     shr ax,cl
     xchg al,ah
-    and ax,LWC[bp]           ! ax = bits word
-    seg es
-    xor ax,[di]
-    and ax,dx
+    and ax,LWC[bp]           ! ax = S = bits word, dx = M
+! new dst = dst & ~A | B: COPY A=M B=S, CLR A=S B=0, SET A=0 B=S,
+! PAT A=S B=pattern & S; XOR: dst xor S
+    mov ch,LMD[bp]
+    cmp ch,#4
+    jae .bm_ap
+    cmp ch,#1
+    jb .bm_cl
+    je .bm_st
+    cmp ch,#2
+    jne .bm_pt
     seg es
     xor [di],ax
+    jmp .bm_nx
+.bm_pt:
+    mov dx,ax
+    mov ch,[_pofo_gfx__pat]
+    test byte LY[bp],#1
+    jz .bm_p0
+    mov ch,[_pofo_gfx__pat+1]
+.bm_p0:
+    and al,ch
+    and ah,ch
+    jmp .bm_ap
+.bm_cl:
+    mov dx,ax
+    xor ax,ax
+    jmp .bm_ap
+.bm_st:
+    xor dx,dx
+.bm_ap:
+    not dx
+    seg es
+    and dx,[di]
+    or dx,ax
+    seg es
+    mov [di],dx
+.bm_nx:
     add di,#30
+    inc word LY[bp]
     add si,LBPR[bp]
     add bx,LMS[bp]
     mov ax,LRC[bp]

@@ -54,7 +54,7 @@ int main()
     pofo_gfx_fill(10, 10, 30, 20, POFO_GFX_PAT);
     pofo_gfx_rect(8, 8, 34, 24, POFO_GFX_SET);
     pofo_gfx_text(50, 10, "AB", POFO_GFX_SET);
-    pofo_gfx_bitmap(100, 10, 4, 4, buf, 0);
+    pofo_gfx_bitmap(100, 10, 4, 4, buf, 0, POFO_GFX_COPY);
     n = pofo_gfx_text_w("AB");
     n = pofo_gfx_line_pitch();
     pofo_gfx_flush(0, 63);

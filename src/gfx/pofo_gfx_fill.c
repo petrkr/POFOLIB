@@ -4,7 +4,8 @@
 /* pofo_gfx_fill(x, y, width, height, mode): clips to the clip rectangle,
    then per row applies a left edge mask, whole middle bytes (REP STOSB
    for SET/CLR/PAT) and a right edge mask. mode: 0 CLR, 1 SET, 2 XOR,
-   3 PAT (pattern byte of the row, see pofo_gfx_pattern). Frame: locals
+   3 PAT (pattern byte of the row, see pofo_gfx_pattern), 4 COPY (the
+   whole rectangle is the source: same as SET); values above 4 = COPY. Frame: locals
    at BP-2 .. BP-10. LY counts the absolute row while filling. */
 
 #if __FIRST_ARG_IN_AX__
@@ -124,6 +125,10 @@ _pofo_gfx_fill:
     mov bl,al
     mov bh,dh
     mov dl,A_M[bp]
+    cmp dl,#4
+    jb .fmd
+    mov dl,#1                ! COPY (and invalid modes) = SET
+.fmd:
     mov ax,#$B000
     mov es,ax
     cld

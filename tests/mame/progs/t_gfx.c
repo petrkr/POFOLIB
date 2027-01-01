@@ -15,6 +15,7 @@ static unsigned char font[27 + 2 * 4] = {
     0xE0, 0x90, 0xE0, 0x90
 };
 static unsigned char bmp[4] = { 0xF0, 0x90, 0x90, 0xF0 };
+static unsigned char msk[4] = { 0xC0, 0xC0, 0xC0, 0xC0 };
 static unsigned char bad[27];
 
 int rc, rcbad, w, lp;
@@ -36,6 +37,36 @@ static void draw_a()
     pofo_gfx_pixel(40, 0, POFO_GFX_SET);
 }
 
+/* mode coverage; everything below y = 40 */
+static void draw_modes()
+{
+    /* text COPY (shifted cell on a dark bar), PAT, COPY left of the screen,
+       invalid mode = COPY */
+    pofo_gfx_fill(0, 40, 16, 4, POFO_GFX_SET);
+    pofo_gfx_text(3, 40, "A", POFO_GFX_COPY);
+    pofo_gfx_fill(0, 50, 12, 4, POFO_GFX_SET);
+    pofo_gfx_text(2, 50, "A", POFO_GFX_PAT);
+    pofo_gfx_fill(0, 56, 8, 4, POFO_GFX_SET);
+    pofo_gfx_text(-4, 56, "A", POFO_GFX_COPY);
+    pofo_gfx_fill(160, 40, 8, 4, POFO_GFX_SET);
+    pofo_gfx_text(160, 40, "A", 9);
+    /* fill COPY, invalid mode */
+    pofo_gfx_fill(200, 40, 8, 4, POFO_GFX_COPY);
+    pofo_gfx_fill(210, 40, 8, 4, 9);
+    /* bitmap: SET, CLR, XOR, PAT, COPY with mask, SET with mask, invalid */
+    pofo_gfx_bitmap(100, 40, 4, 4, bmp, 0, POFO_GFX_SET);
+    pofo_gfx_fill(108, 40, 4, 4, POFO_GFX_SET);
+    pofo_gfx_bitmap(108, 40, 4, 4, bmp, 0, POFO_GFX_CLR);
+    pofo_gfx_fill(116, 40, 4, 2, POFO_GFX_SET);
+    pofo_gfx_bitmap(116, 40, 4, 4, bmp, 0, POFO_GFX_XOR);
+    pofo_gfx_bitmap(124, 40, 4, 4, bmp, 0, POFO_GFX_PAT);
+    pofo_gfx_fill(132, 40, 4, 4, POFO_GFX_SET);
+    pofo_gfx_bitmap(132, 40, 4, 4, bmp, msk, POFO_GFX_COPY);
+    pofo_gfx_bitmap(140, 40, 4, 4, bmp, msk, POFO_GFX_SET);
+    pofo_gfx_fill(148, 40, 4, 4, POFO_GFX_SET);
+    pofo_gfx_bitmap(148, 40, 4, 4, bmp, 0, 9);
+}
+
 int main()
 {
     pofo_gfx_mode(1);
@@ -48,15 +79,16 @@ int main()
     pofo_gfx_flush(0, 63);
     t_getkey();
 
-    pofo_gfx_target(0x0780);
+    pofo_gfx_target(POFO_GFX_BACK);
     pofo_gfx_clear(0);
     draw_a();
     pofo_gfx_fill(0, 10, 16, 8, POFO_GFX_PAT);
     pofo_gfx_text(50, 10, "AB?", POFO_GFX_SET);
-    pofo_gfx_bitmap(100, 10, 4, 4, bmp, 0);
-    pofo_gfx_bitmap(-2, 30, 4, 4, bmp, bmp);
+    pofo_gfx_bitmap(100, 10, 4, 4, bmp, 0, POFO_GFX_COPY);
+    pofo_gfx_bitmap(-2, 30, 4, 4, bmp, bmp, POFO_GFX_COPY);
     pofo_gfx_pixel(239, 20, POFO_GFX_SET);
     pofo_gfx_pixel(0, 21, POFO_GFX_SET);
+    draw_modes();
     w = pofo_gfx_text_w("ABAB");
     lp = pofo_gfx_line_pitch();
     pofo_gfx_flush(0, 63);

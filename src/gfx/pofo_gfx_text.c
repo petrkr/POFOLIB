@@ -2,11 +2,14 @@
 #include "pofo_gfx.h"
 #include "pofo_gfx__int.h"
 
-/* pofo_gfx_text(x, y, str, mode): transparent text in the current font,
-   clipped to the clip rectangle. Assembler: the rows of the glyph inside
+/* pofo_gfx_text(x, y, str, mode): text in the current font, clipped to
+   the clip rectangle. The source pixels are the glyph pixels: mode 0 CLR,
+   1 SET, 2 XOR, 3 PAT (pattern byte of the absolute row, the same in both
+   bytes of a word: the pattern is byte-aligned), 4 COPY (opaque: the
+   whole cell is written, glyph dark, rest light); values above 4 = COPY. Assembler: the rows of the glyph inside
    the clip (r0..r1) and the column mask of the glyph are computed once
    per character; each glyph row is then one shifted 16-bit word applied
-   to two adjacent VRAM bytes (SET: or, CLR: and-not, XOR: xor). Pixels
+   to two adjacent VRAM bytes (dst & ~A | B, or xor). Pixels
    outside the clip are masked to 0, so a word write that reaches a
    neighbouring byte (or the byte before the row) changes nothing.
    Characters entirely left of the clip are skipped, the first one right
@@ -14,7 +17,8 @@
    glyph). A glyph starting left of the screen addresses the byte before
    the row (offset -1 with target 0) through the 4 KB VRAM mirror at
    +1000h, so the word access never wraps around the segment. Frame: LX pen x, LW cell width, LR0 first row, LN row count,
-   LROW VRAM offset of the first row, LF font, LC code, LH cell height. */
+   LROW VRAM offset of the first row, LYA / LY first / current absolute
+   row, LRC rows left, LF font, LC code, LH cell height. */
 
 #if __FIRST_ARG_IN_AX__
 #define A_Y 4
@@ -34,6 +38,9 @@
 #define LF -12
 #define LC -14
 #define LH -16
+#define LYA -18
+#define LY -20
+#define LRC -22
 
 #asm
     .text
@@ -41,7 +48,7 @@
 _pofo_gfx_text:
     push bp
     mov bp,sp
-    sub sp,#16
+    sub sp,#22
 #if !__CALLER_SAVES__
     push si
     push di
@@ -89,6 +96,9 @@ _pofo_gfx_text:
     mul dx
     add ax,[_pofo_gfx__tgt]
     mov LROW[bp],ax
+    mov ax,bx
+    add ax,cx
+    mov LYA[bp],ax
     mov ax,#$B000
     mov es,ax
 .tx_char:
@@ -174,51 +184,66 @@ _pofo_gfx_text:
 .tx_nb:
     mov cl,LX[bp]
     and cl,#7
-    mov dh,LN[bp]
-    mov dl,A_M[bp]
+    mov ax,LN[bp]
+    mov LRC[bp],ax
+    mov ax,LYA[bp]
+    mov LY[bp],ax
+    mov bh,A_M[bp]
     cld
-    cmp dl,#1
-    jb .tx_clr
-    je .tx_set
-.tx_xor:
+! row: dx = source word S (glyph & column mask, shifted); new dst =
+! dst & ~A | B with CLR A=S B=0, SET A=0 B=S, PAT A=S B=pattern & S,
+! COPY A=M (cell columns) B=S; XOR: dst xor S
+.tx_row:
     lodsb
     and al,bl
-    jz .tx_x1
     xor ah,ah
     ror ax,cl
+    mov dx,ax
+    cmp bh,#4
+    jb .tx_nc
+    mov al,bl
+    xor ah,ah
+    ror ax,cl                ! A = M
+    jmp .tx_ap
+.tx_nc:
+    test dx,dx
+    jz .tx_nx
+    cmp bh,#1
+    jb .tx_cl
+    je .tx_st
+    cmp bh,#2
+    jne .tx_pt
     seg es
-    xor [di],ax
-.tx_x1:
-    add di,#30
-    dec dh
-    jnz .tx_xor
-    jmp .tx_next
-.tx_set:
-    lodsb
-    and al,bl
-    jz .tx_s1
-    xor ah,ah
-    ror ax,cl
-    seg es
-    or [di],ax
-.tx_s1:
-    add di,#30
-    dec dh
-    jnz .tx_set
-    jmp .tx_next
-.tx_clr:
-    lodsb
-    and al,bl
-    jz .tx_c3
-    xor ah,ah
-    ror ax,cl
+    xor [di],dx
+    jmp .tx_nx
+.tx_pt:
+    mov al,[_pofo_gfx__pat]
+    test byte LY[bp],#1
+    jz .tx_p0
+    mov al,[_pofo_gfx__pat+1]
+.tx_p0:
+    mov ah,al
+    and ax,dx                ! B = pattern & S, A = S
+    xchg ax,dx
+    jmp .tx_ap
+.tx_cl:
+    mov ax,dx
+    xor dx,dx
+    jmp .tx_ap
+.tx_st:
+    xor ax,ax
+.tx_ap:
     not ax
     seg es
-    and [di],ax
-.tx_c3:
+    and ax,[di]
+    or ax,dx
+    seg es
+    mov [di],ax
+.tx_nx:
     add di,#30
-    dec dh
-    jnz .tx_clr
+    inc word LY[bp]
+    dec word LRC[bp]
+    jnz .tx_row
 .tx_next:
     mov ax,LW[bp]
     add LX[bp],ax

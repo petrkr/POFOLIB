@@ -19,13 +19,36 @@ Functions: `pofo_gfx_mode`, `_target`, `_clear`, `_clip`, `_pattern`,
   to the clip rectangle (`pofo_gfx_clip`); `clear` and `flush` ignore the
   clip.
 
+## Drawing modes
+
+Every drawing function draws "source pixels through a mask"; the mode
+(`POFO_GFX_*`) decides what happens to the source pixels:
+
+| mode | value | source pixels |
+|------|-------|---------------|
+| `CLR`  | 0 | become light |
+| `SET`  | 1 | become dark |
+| `XOR`  | 2 | are inverted |
+| `PAT`  | 3 | take the pattern (`pofo_gfx_pattern`) |
+| `COPY` | 4 | the whole cell / area is written: source dark, the rest light |
+
+The pattern is byte-aligned to VRAM: low byte for even absolute rows, high
+byte for odd rows, bit 7 = leftmost pixel of each aligned 8-pixel byte.
+Values above `POFO_GFX_COPY` behave as `COPY` in every function.
+
+| function | source | `COPY` |
+|----------|--------|--------|
+| `fill`, `hline`, `vline`, `rect`, `pixel` | the rectangle | same as `SET` |
+| `text` | glyph pixels in the cell | opaque text: cell columns (clipped) x rows are glyph dark / background light |
+| `bitmap` | dark bits inside `mask` (`mask` 0 = all) | dark and light pixels inside `mask` |
+
 ## Back buffer
 
 `pofo_gfx_target(offset)` selects the VRAM offset all drawing goes to.
 
-- Target 0 (default): drawing goes straight to the front copy at
+- `POFO_GFX_FRONT` (0, default): drawing goes straight to the front copy at
   `B000:0000`.
-- `pofo_gfx_target(0x0780)`: back buffer in the free VRAM range
+- `pofo_gfx_target(POFO_GFX_BACK)` (`0x0780`): back buffer in the free VRAM range
   `0780h-0EFFh` (1920 bytes, does not overlap `0000h-077Fh`).
 
 ## Flush
@@ -79,7 +102,7 @@ PFF1 files or C arrays (see `tools/README.md`).
 #include "pofo_gfx.h"
 
 pofo_gfx_mode(1);
-pofo_gfx_target(0x0780);
+pofo_gfx_target(POFO_GFX_BACK);
 pofo_gfx_clear(0);
 pofo_gfx_rect(0, 0, 240, 64, POFO_GFX_SET);
 pofo_gfx_flush(0, 63);
