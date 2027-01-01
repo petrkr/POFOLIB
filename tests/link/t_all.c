@@ -7,6 +7,7 @@
 #include "pofo_rom.h"
 #include "pofo_gfx.h"
 #include "pofo_pff.h"
+#include "pofo_event.h"
 #include "tiny.h"
 #include "smartcable.h"
 
@@ -60,6 +61,9 @@ int main()
     n = pofo_gfx_line_pitch();
     pofo_gfx_flush(0, 63);
     pofo_gfx_mode(0);
+
+    n = pofo_event_init(POFO_EV_SCREEN_MODE, 0);
+    n = pofo_event_done(POFO_EV_ALL);
 
     n = tiny_str_len(buf);
     tiny_str_copy(buf, "abc");

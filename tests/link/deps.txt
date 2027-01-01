@@ -5,6 +5,9 @@ dialog/pofo_dialog_extent.o:
 dialog/pofo_error_dialog.o: pofo__dialog_show
 dialog/pofo_message_dialog.o: pofo__dialog_show
 edit/pofo_line_edit.o:
+event/pofo_event__hook.o:
+event/pofo_event_done.o: pofo_event__h10 pofo_event__h16 pofo_event__hook
+event/pofo_event_init.o: pofo_event__h10 pofo_event__h16 pofo_event__hook
 gfx/pofo_gfx__rev.o:
 gfx/pofo_gfx_bitmap.o: pofo_gfx__cx0 pofo_gfx__cx1 pofo_gfx__cy0 pofo_gfx__cy1 pofo_gfx__pat pofo_gfx__tgt
 gfx/pofo_gfx_clear.o: pofo_gfx__tgt
