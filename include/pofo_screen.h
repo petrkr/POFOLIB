@@ -29,9 +29,36 @@ int pofo_screen_mode();
    still reports 25x80. Use it to fit text/menus to the visible width. */
 unsigned int pofo_screen_size();
 
-/* Portfolio INT 61h/AH=0Fh cursor mode. Returns the previous mode, or
-   POFO_INVALID_CURSOR_MODE for a value outside enum pofo_cursor_mode. */
-int pofo_set_cursor_mode();
+/* Portfolio INT 61h/AH=0Fh cursor mode. POFO_SCREEN_GET returns the
+   current mode; a value of enum pofo_cursor_mode sets it and returns the
+   previous one; any other value returns POFO_INVALID_CURSOR_MODE. */
+int pofo_screen_cursor();
+
+/* Virtual screen position: top left of the 40x8 window on the logical
+   screen, as POFO_COORD(row, col) (INT 61h/AH=10h). POFO_SCREEN_GET
+   returns it; otherwise it is set (row 0..17, column 0..40, not
+   checked) and the previous position is returned. Meaningful in Static
+   and Tracked PC mode. */
+unsigned int pofo_screen_vpos();
+
+/* Moves the virtual screen position by count lines/columns (0..127) in
+   direction POFO_SCREEN_UP/DOWN/LEFT/RIGHT, clamped to the logical
+   screen; like Alt+cursor, Static and Tracked PC mode only (INT 61h/
+   AH=11h). */
+#define POFO_SCREEN_UP    1
+#define POFO_SCREEN_DOWN  2
+#define POFO_SCREEN_LEFT  3
+#define POFO_SCREEN_RIGHT 4
+void pofo_screen_vmove();
+
+/* Copies the video RAM (B000h) to the LCD (INT 61h/AH=12h). */
+void pofo_refresh_screen();
+
+/* Shows (enable != 0) or removes (0) the 38-character system status line
+   at pos = POFO_COORD(row, col) of the logical screen, like the LOCK key
+   (INT 61h/AH=2Eh). Remove it with the same pos it was shown at: the
+   text it covered is put back there. */
+void pofo_screen_status_line();
 
 /* INT 10h/AH=02h cursor position: pofo_gotoxy(x, y) = column, row. */
 void pofo_gotoxy();

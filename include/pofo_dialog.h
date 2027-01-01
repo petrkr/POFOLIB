@@ -10,7 +10,7 @@
    Draw-only: returns at once (wait for a key yourself) and does not
    restore the screen (use pofo_dialog_extent + pofo_screen_save/restore).
    The ROM leaves the cursor visible (blinking) - turn it off around the
-   dialog with pofo_set_cursor_mode() if it bothers. */
+   dialog with pofo_screen_cursor() if it bothers. */
 int pofo_message_dialog();
 
 /* pofo_error_dialog(top_left, text): no title - text is
