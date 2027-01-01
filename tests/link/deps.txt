@@ -34,15 +34,32 @@ menu/pofo_menu_getsize.o:
 menu/pofo_menu_show.o:
 pff/pofo_pff_4x6.o:
 pff/pofo_pff_6x9.o:
+rom/pofo_rom_app.o:
+rom/pofo_rom_bios_version.o:
 rom/pofo_rom_int9_revector.o:
+rom/pofo_rom_language.o:
+rom/pofo_rom_off.o:
+rom/pofo_rom_power.o:
+rom/pofo_rom_refresh_state.o:
+rom/pofo_rom_space.o:
+rom/pofo_rom_tick_speed.o:
 rom/pofo_rom_version.o:
 screen/pofo_clear_screen.o:
 screen/pofo_gotoxy.o:
+screen/pofo_refresh_screen.o:
+screen/pofo_screen_cursor.o:
 screen/pofo_screen_mode.o:
 screen/pofo_screen_restore.o:
 screen/pofo_screen_save.o:
 screen/pofo_screen_size.o:
-screen/pofo_set_cursor_mode.o:
+screen/pofo_screen_status_line.o:
+screen/pofo_screen_vmove.o:
+screen/pofo_screen_vpos.o:
+serial/pofo_serial_entry.o:
+serial/pofo_serial_id.o:
+serial/pofo_serial_params.o:
+serial/pofo_serial_preset.o:
+serial/pofo_serial_setid.o:
 smartcable/smartcable__call.o:
 smartcable/smartcable_close.o: smartcable__call0
 smartcable/smartcable_exchange.o: smartcable__call smartcable__call0 smartcable__receive_r
