@@ -33,10 +33,10 @@ int main()
     if (POFO_SCREEN_SIZE(top_left, bottom_right) > sizeof(save))
         return 1;
     pofo_screen_save(top_left, bottom_right, save);
-    cursor = pofo_set_cursor_mode(POFO_CURSOR_OFF);   /* ROM leaves it on */
+    cursor = pofo_screen_cursor(POFO_CURSOR_OFF);   /* ROM leaves it on */
     pofo_message_dialog(top_left, "Saved the\nscreen first.", "Info");
     wait_key();                                       /* draw-only dialog */
-    pofo_set_cursor_mode(cursor);
+    pofo_screen_cursor(cursor);
     pofo_screen_restore(top_left, bottom_right, save);
 
     pofo_error_dialog(top_left, "Something\nfailed");  /* waits for a key */
