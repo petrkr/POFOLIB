@@ -24,11 +24,11 @@ int main()
         if (b1[i] != b2[i]) same = 0;
     pofo_gotoxy(0, 4);
 
-    c0 = pofo_set_cursor_mode(POFO_CURSOR_UNDERLINE);   /* = initial mode */
-    c1 = pofo_set_cursor_mode(POFO_CURSOR_BLOCK);       /* = 1 */
-    c2 = pofo_set_cursor_mode(POFO_CURSOR_OFF);         /* = 2 */
-    c3 = pofo_set_cursor_mode(7);                       /* invalid = -1 */
-    pofo_set_cursor_mode(c0);
+    c0 = pofo_screen_cursor(POFO_CURSOR_UNDERLINE);   /* = initial mode */
+    c1 = pofo_screen_cursor(POFO_CURSOR_BLOCK);       /* = 1 */
+    c2 = pofo_screen_cursor(POFO_CURSOR_OFF);         /* = 2 */
+    c3 = pofo_screen_cursor(7);                       /* invalid = -1 */
+    pofo_screen_cursor(c0);
     tiny_fmt(t_line, "%s CUR %d %d %d %d\r\n", same ? "SAVE_OK" : "SAVE_BAD",
              c0, c1, c2, c3);
     pofo_gotoxy(0, 4);
