@@ -11,8 +11,20 @@
    the BSS (__edata..__end) is zeroed. main's return value (AL) is the
    exit code.
 
+   This object also defines pofo__sig, the first object of the data
+   segment, so DS:0 never holds a user object (0 stays a safe NULL):
+   'P', POFO_VERSION_MAJOR, _MINOR, _PATCH (from pofo.h). A memory
+   dump identifies the library version from it.
+
    ld86 links by reachability from _start when it is defined, so this
    object becomes the root and must come first on the link line. */
+
+#include "pofo.h"
+
+/* Must stay the only data object here, and initialized (not BSS). */
+unsigned char pofo__sig[4] = {
+    'P', POFO_VERSION_MAJOR, POFO_VERSION_MINOR, POFO_VERSION_PATCH
+};
 
 #asm
     .text

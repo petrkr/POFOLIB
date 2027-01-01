@@ -12,6 +12,9 @@
 #define POFO_VERSION_MAJOR 0
 #define POFO_VERSION_MINOR 0
 #define POFO_VERSION_PATCH 1
+/* Programs linked with src/pofo_crt0.c hold the 4 bytes 'P', MAJOR,
+   MINOR, PATCH at DS:0 (pofo__sig), so no data object sits at NULL and
+   a memory dump shows the library version. */
 #define POFO_VERSION 0x000001L
 
 /* Generic split of a packed 16-bit value into its two bytes - several

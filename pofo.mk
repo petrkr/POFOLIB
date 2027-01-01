@@ -26,7 +26,8 @@
 #
 # Each call defines $(VAR) = BUILD_DIR/libpofo.a, $(VAR_CRT0) =
 # BUILD_DIR/pofo_crt0.o (.COM startup, not in the archive; built only
-# when used) plus their rules (objects
+# when used; it starts the data segment with the 4-byte signature
+# pofo__sig at DS:0, see src/pofo_crt0.c) plus their rules (objects
 # land in BUILD_DIR/<module>/), so a project can have any number of
 # instances with different flags; give each its own BUILD_DIR. Compile
 # your own sources with -I$(POFO_INC) and the same flags as the instance
@@ -92,9 +93,9 @@ $$($(1)_OBJS): $(2)/%.o: $$(POFO_DIR)/src/%.c $$(POFO_HDRS)
 	$$(BCC) $$(call pofo_cflags,$(3)) -I$$(POFO_INC) -c -o $$@ $$<
 
 $(1)_CRT0 := $(2)/pofo_crt0.o
-$$($(1)_CRT0): $$(POFO_DIR)/src/pofo_crt0.c
+$$($(1)_CRT0): $$(POFO_DIR)/src/pofo_crt0.c $$(POFO_INC)/pofo.h
 	@mkdir -p $$(@D)
-	$$(BCC) $$(call pofo_cflags,$(3)) -c -o $$@ $$<
+	$$(BCC) $$(call pofo_cflags,$(3)) -I$$(POFO_INC) -c -o $$@ $$<
 
 $$($(1)): $$($(1)_OBJS)
 	rm -f $$@
