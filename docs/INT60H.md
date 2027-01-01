@@ -78,6 +78,15 @@ Output: AL = current application:
   0 not in application, 1 Worksheet, 2 Diary, 3 Editor, 4 Address Book,
   5 Calculator, 6 Setup, 7 Applications menu.
 
+The ROM (handler at EA0C:0753) returns the byte at 0098:02B6 in AL for
+any DL; with DL <> 0FFh it also stores DL there and ES:BX in the
+following three words (a hook the ROM calls later), so only DL = 0FFh is
+a pure get. AH is left as 02h.
+
+Tested in MAME: AL = 0 at the DOS prompt.
+
+Wrapped by pofo_rom_app() (AH cleared).
+
 ## INT 60h / 03h - Reserved for custom add-ins (Editor hooks, EDHO_*)
 
 5 hooks let an app spawned from the Editor access limited internal editor
