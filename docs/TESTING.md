@@ -101,7 +101,10 @@ the matching library instance: `DEF` = `-0 -Md -O` -> `build/lib`,
 `<NAME>.COM`; `CC` = `-0 -Md -O -C-c -C-f` -> `build/libc`, `<NAME>C.COM`.
 `CC` programs link with `-x` and `src/pofo_crt0.c` as their startup:
 bcc's DOS startup needs SI preserved across `main`, which `-C-c` code does
-not guarantee.
+not guarantee. `pofo_crt0` also places the 4-byte signature `pofo__sig`
+first in the data segment, so DS:0 holds `'P'`, `POFO_VERSION_MAJOR`,
+`_MINOR`, `_PATCH` (from `include/pofo.h`): no data object at NULL, and a
+memory dump identifies the library version (checked in `test_gfx.py`).
 Variants are POFOLIB's own (POFOTEST runs exactly the name it is given):
 the `variant` fixture in `conftest.py` (`DEF`/`CC`) is requested by
 `com`/`run_com`, so every test using them runs for both builds (test ids end

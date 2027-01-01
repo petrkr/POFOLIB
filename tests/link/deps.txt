@@ -5,9 +5,28 @@ dialog/pofo_dialog_extent.o:
 dialog/pofo_error_dialog.o: pofo__dialog_show
 dialog/pofo_message_dialog.o: pofo__dialog_show
 edit/pofo_line_edit.o:
+gfx/pofo_gfx__rev.o:
+gfx/pofo_gfx_bitmap.o: pofo_gfx__cx0 pofo_gfx__cx1 pofo_gfx__cy0 pofo_gfx__cy1 pofo_gfx__tgt
+gfx/pofo_gfx_clear.o: pofo_gfx__tgt
+gfx/pofo_gfx_clip.o:
+gfx/pofo_gfx_fill.o: pofo_gfx__cx0 pofo_gfx__cx1 pofo_gfx__cy0 pofo_gfx__cy1 pofo_gfx__pat pofo_gfx__tgt
+gfx/pofo_gfx_flush.o: pofo_gfx__rev pofo_gfx__tgt
+gfx/pofo_gfx_font.o:
+gfx/pofo_gfx_hline.o: pofo_gfx_fill
+gfx/pofo_gfx_line_pitch.o: pofo_gfx__fnt
+gfx/pofo_gfx_mode.o:
+gfx/pofo_gfx_pattern.o:
+gfx/pofo_gfx_pixel.o: pofo_gfx_fill
+gfx/pofo_gfx_rect.o: pofo_gfx_fill
+gfx/pofo_gfx_target.o:
+gfx/pofo_gfx_text.o: pofo_gfx__cx0 pofo_gfx__cx1 pofo_gfx__cy0 pofo_gfx__cy1 pofo_gfx__fnt pofo_gfx__tgt
+gfx/pofo_gfx_text_w.o: pofo_gfx__fnt
+gfx/pofo_gfx_vline.o: pofo_gfx_fill
 menu/pofo_menu_draw.o:
 menu/pofo_menu_getsize.o:
 menu/pofo_menu_show.o:
+pff/pofo_pff_4x6.o:
+pff/pofo_pff_6x9.o:
 rom/pofo_rom_version.o:
 screen/pofo_clear_screen.o:
 screen/pofo_gotoxy.o:

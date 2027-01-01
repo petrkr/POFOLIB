@@ -5,6 +5,8 @@
 #include "pofo_menu.h"
 #include "pofo_edit.h"
 #include "pofo_rom.h"
+#include "pofo_gfx.h"
+#include "pofo_pff.h"
 #include "tiny.h"
 #include "smartcable.h"
 
@@ -37,6 +39,26 @@ int main()
     pofo_line_edit(POFO_COORD(1, 1), "T", "P", value, 10, 12, POFO_EDIT_MODE_KEEP_ON_ENTRY,
                    POFO_EDIT_BOX_SINGLE, exit_keys);
     n = pofo_rom_version(buf, sizeof(buf));
+
+    pofo_gfx_mode(1);
+    pofo_gfx_target(0x0780);
+    pofo_gfx_clear(0);
+    pofo_gfx_clip(0, 0, 239, 63);
+    pofo_gfx_pattern(0x55AA);
+    n = pofo_gfx_font(buf);
+    n = pofo_gfx_font(pofo_pff_6x9);
+    n = pofo_gfx_font(pofo_pff_4x6);
+    pofo_gfx_pixel(1, 1, POFO_GFX_SET);
+    pofo_gfx_hline(0, 2, 40, POFO_GFX_SET);
+    pofo_gfx_vline(3, 0, 20, POFO_GFX_XOR);
+    pofo_gfx_fill(10, 10, 30, 20, POFO_GFX_PAT);
+    pofo_gfx_rect(8, 8, 34, 24, POFO_GFX_SET);
+    pofo_gfx_text(50, 10, "AB", POFO_GFX_SET);
+    pofo_gfx_bitmap(100, 10, 4, 4, buf, 0);
+    n = pofo_gfx_text_w("AB");
+    n = pofo_gfx_line_pitch();
+    pofo_gfx_flush(0, 63);
+    pofo_gfx_mode(0);
 
     n = tiny_str_len(buf);
     tiny_str_copy(buf, "abc");
