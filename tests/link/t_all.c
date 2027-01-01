@@ -39,6 +39,7 @@ int main()
     pofo_line_edit(POFO_COORD(1, 1), "T", "P", value, 10, 12, POFO_EDIT_MODE_KEEP_ON_ENTRY,
                    POFO_EDIT_BOX_SINGLE, exit_keys);
     n = pofo_rom_version(buf, sizeof(buf));
+    n = pofo_rom_int9_revector(-1);
 
     pofo_gfx_mode(1);
     pofo_gfx_target(0x0780);

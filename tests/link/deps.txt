@@ -27,6 +27,7 @@ menu/pofo_menu_getsize.o:
 menu/pofo_menu_show.o:
 pff/pofo_pff_4x6.o:
 pff/pofo_pff_6x9.o:
+rom/pofo_rom_int9_revector.o:
 rom/pofo_rom_version.o:
 screen/pofo_clear_screen.o:
 screen/pofo_gotoxy.o:

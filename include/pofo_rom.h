@@ -10,4 +10,9 @@
    cut. */
 int pofo_rom_version();
 
+/* pofo_rom_int9_revector(state): INT 61h Fn 20h, the ROM's automatic
+   restoring of the INT 9h vector. state 0 = disable, 1 = enable,
+   -1 = query only. Returns the previous state (0 disabled, 1 enabled). */
+int pofo_rom_int9_revector();
+
 #endif

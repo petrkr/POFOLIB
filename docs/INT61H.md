@@ -85,3 +85,19 @@ Alt+cursor.
 
 Tested in MAME: right 3 -> position 0,3, then down 2 -> 2,3 in both
 Static and Tracked; AX and DX unchanged. Left/up only partly confirmed.
+
+## INT 61h / 20h - Revectoring of INT 9h
+
+Input: AH = 20h; AL = 0 get, AL = 1 set with DL = 0 disable, 1 enable.
+Output (get): DL = 0 revectoring disabled, 1 enabled.
+The guide: used to automatically revector INT 9h to the BIOS, which
+prevents application software from setting up its own INT 9h (the
+Portfolio keyboard IO address is not IBM compatible). Invoked
+automatically on boot. The function table marks it "partly supported".
+
+Tested in MAME: the state is 1 after boot. While enabled the ROM
+restores the INT 9 vector continuously (tens of thousands of times
+within seconds); after AX=2001h DL=0 an own INT 9 hook stays installed
+and receives every key make/break.
+
+Wrapped by pofo_rom_int9_revector() (-1 = query only).
