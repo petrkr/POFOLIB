@@ -14,39 +14,38 @@
       POFO_GFX_FRONT), timed for (1) nothing changed, (2) one 8x8 area
       toggled per flush, (3) the whole screen toggled per flush (the
       toggling draw is included).
-   After each variant the program waits for a key, so the LCD can be
-   inspected. The timings (DOS clock, centiseconds for 300 flushes; the
-   BIOS tick counter at 0040:006C does not advance on the Portfolio) are
-   printed at the end: "cs/300 F1=.. F2=.. F3=..", "cs/300 A=.. B=..",
-   "cs/300 C=.. D=.. E=..". */
+   Before each variant the program waits for a key (image already
+   prepared), writes marker 2*v+1 to B000:0F00, runs FLUSH_N flushes,
+   writes marker 2*v+2 there and waits for a second key so the LCD can be
+   inspected. The test times the loop from the two marker writes. */
 #include "pofo_screen.h"
 #include "pofo_gfx.h"
-#include "tiny.h"
 #include "pofo_pff.h"
 
 unsigned char fb_rev[256];
-static unsigned int ticks[8];
-static char buf[48];
+#define FLUSH_N 20
+
+unsigned char mk_val;
+
+/* write mk_val to B000:0F00 (unused VRAM area) */
+static void mark()
+{
+#asm
+    mov al,[_mk_val]
+    mov bx,#$B000
+    mov es,bx
+    seg es
+    mov [$0F00],al
+    push ds
+    pop es
+#endasm
+}
 
 static void wait_key()
 {
 #asm
     mov ah,#8
     int $21
-#endasm
-}
-
-static unsigned int dos_cs()
-{
-#asm
-    mov ah,#$2C
-    int $21
-    mov al,dh
-    xor ah,ah
-    mov bl,#100
-    mul bl
-    xor dh,dh
-    add ax,dx
 #endasm
 }
 
@@ -264,7 +263,6 @@ int main()
     int i;
     unsigned int b;
     unsigned int r;
-    unsigned int t0;
 
     for (i = 0; i < 256; i++) {
         b = i;
@@ -276,12 +274,15 @@ int main()
         fb_rev[i] = r;
     }
     pofo_gfx_mode(1);
+    image(0);
     for (v = 0; v < 5; v++) {
         pofo_gfx_clear(0);
         flush_a();                 /* blank LCD first */
         image(v);
-        t0 = dos_cs();
-        for (i = 0; i < 300; i++) {
+        wait_key();
+        mk_val = v * 2 + 1;
+        mark();
+        for (i = 0; i < FLUSH_N; i++) {
             switch (v) {
             case 0: flush_a(); break;
             case 1: flush_b(); break;
@@ -290,10 +291,8 @@ int main()
             case 4: pofo_gfx_flush(0, 63); break;
             }
         }
-        r = dos_cs();
-        if (r < t0)
-            r += 6000;
-        ticks[v] = r - t0;
+        mk_val = v * 2 + 2;
+        mark();
         wait_key();
     }
     /* F: diff flush; every variant starts with its image flushed */
@@ -304,31 +303,22 @@ int main()
         pofo_gfx_target(POFO_GFX_BACK);
         image(v);
         pofo_gfx_flush(0, 63);
-        t0 = dos_cs();
-        for (i = 0; i < 300; i++) {
+        wait_key();
+        mk_val = v * 2 + 1;
+        mark();
+        for (i = 0; i < FLUSH_N; i++) {
             if (v == 6)
                 pofo_gfx_fill(100, 20, 8, 8, POFO_GFX_XOR);
             else if (v == 7)
                 pofo_gfx_fill(0, 0, 240, 64, POFO_GFX_XOR);
             pofo_gfx_flush(0, 63);
         }
-        r = dos_cs();
-        if (r < t0)
-            r += 6000;
-        ticks[v] = r - t0;
+        mk_val = v * 2 + 2;
+        mark();
         wait_key();
     }
     pofo_gfx_target(POFO_GFX_FRONT);
     pofo_gfx_mode(0);
     pofo_clear_screen();
-    tiny_fmt(buf, "cs/300 F1=%u F2=%u F3=%u", ticks[5], ticks[6], ticks[7]);
-    tiny_con_puts(buf);
-    tiny_con_puts("\r\n");
-    tiny_fmt(buf, "cs/300 A=%u B=%u", ticks[0], ticks[1]);
-    tiny_con_puts(buf);
-    tiny_con_puts("\r\n");
-    tiny_fmt(buf, "cs/300 C=%u D=%u E=%u", ticks[2], ticks[3], ticks[4]);
-    tiny_con_puts(buf);
-    tiny_con_puts("\r\n");
     return 0;
 }

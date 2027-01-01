@@ -77,12 +77,26 @@ def marker_ok(bm, v):
 def test_flush(com, artifacts):
     """Every flush variant puts its image on the LCD: A, B, C, E and the
     diff flushes F1..F3 show the program's front copy; D (no bit reverse)
-    shows it mirrored within each byte. The timings the program measures
-    (DOS clock, centiseconds) are printed, not checked."""
+    shows it mirrored within each byte. Each variant's FLUSH_N flushes are
+    timed in emulated time between two program-written marker writes
+    (B000:0F00) around the loop; printed, not checked."""
     m = com.m
     com.start("TFLUSH")
     names = ["A", "B", "C", "D", "E", "F1", "F2", "F3"]
+
+    def press_timed():
+        with m.perf.measure(watch=[("program", 0xB0F00, 0xB0F00)], timeout=60) as r:
+            m.keys.press("enter")
+        assert r.end == "idle", r.end
+        first, last, n = r.writes[0]
+        assert n == 2, r.writes
+        return last - first
+
+    dur = {}
     for v in range(8):
+        m.screen.wait_graphics(lambda b, v=v: marker_ok(b, v), source=lambda: front(m), timeout=120)
+        dur[names[v]] = press_timed()
+
         def ready(lcd, v=v):
             raw = m.memory.read_seg(VRAM_SEG, 0, VRAM_LEN)
             fr = decode(raw, msb_left=True)
@@ -92,8 +106,7 @@ def test_flush(com, artifacts):
         m.screen.lcd_graphics().save_png(artifacts.path(f"flush_{names[v]}.png"))
         com.key("enter")
     rows = com.finish(check_begin=False, timeout=60)
-    text = rows.text()
     com.ensure_prompt()
-    print(text)
-    t = dict(re.findall(r"\b([A-F]\d?)=(\d+)", text))
-    assert sorted(t) == sorted(names), text
+    print("ms per 20 flushes: "
+          + " ".join(f"{k}={d * 1000:.1f}" for k, d in dur.items()))
+    assert all(d > 0 for d in dur.values()), dur
