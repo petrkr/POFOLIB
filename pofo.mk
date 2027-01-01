@@ -33,7 +33,7 @@
 # your own sources with -I$(POFO_INC) and the same flags as the instance
 # they link against.
 #
-# Modules (src/<module>/*.c): screen box dialog menu edit rom tiny smartcable gfx pff event.
+# Modules (src/<module>/*.c): screen box dialog menu edit rom tiny smartcable gfx pff event sound.
 # POFO_MODULES (default: all) or the optional 4th argument (space
 # separated; empty means POFO_MODULES) selects what goes in the archive.
 # Modules do not depend on each other; each is self-contained.
@@ -70,7 +70,7 @@ POFO_DIR := $(patsubst %/,%,$(dir $(lastword $(MAKEFILE_LIST))))
 POFO_INC := $(POFO_DIR)/include
 # Library version "M.m.p", parsed from include/pofo.h.
 POFO_VERSION := $(shell sed -n 's/^\#define POFO_VERSION_\(MAJOR\|MINOR\|PATCH\) \([0-9]*\).*/\2/p' $(POFO_INC)/pofo.h | paste -sd.)
-POFO_ALL_MODULES := screen box dialog menu edit rom tiny smartcable gfx pff event
+POFO_ALL_MODULES := screen box dialog menu edit rom tiny smartcable gfx pff event sound
 POFO_MODULES ?= $(POFO_ALL_MODULES)
 POFO_HDRS := $(wildcard $(POFO_DIR)/include/*.h) $(wildcard $(POFO_DIR)/src/*/*.h) \
     $(wildcard $(POFO_DIR)/src/*/*.inc)
