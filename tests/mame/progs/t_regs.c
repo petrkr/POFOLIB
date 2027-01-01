@@ -7,6 +7,9 @@
 #include "pofo_box.h"
 #include "pofo_dialog.h"
 #include "pofo_menu.h"
+#include "pofo_rom.h"
+#include "pofo_disk.h"
+#include "pofo_serial.h"
 
 #define SENT_SI 0x5A51
 #define SENT_DI 0xD1D1
@@ -109,8 +112,8 @@ int main()
     CK("fmt", tiny_fmt(b1, "%s %u %d %x %i", "a", 5, -5, 0x5A, ip));
     CK("put_hex2", tiny_put_hex2(b1, 0xAB));
     CK("put_udec", tiny_put_udec(b1, 12345));
-    CK("cursor", cm = pofo_set_cursor_mode(1));
-    CK("cursor_restore", pofo_set_cursor_mode(cm));
+    CK("cursor", cm = pofo_screen_cursor(1));
+    CK("cursor_restore", pofo_screen_cursor(cm));
     CK("screen_save", pofo_screen_save(POFO_COORD(5, 30), POFO_COORD(6, 38), sbuf));
     CK("draw_box", pofo_draw_box(POFO_COORD(5, 30), POFO_COORD(6, 38)));
     CK("draw_box_ex", pofo_draw_box_ex(POFO_COORD(5, 30), POFO_COORD(6, 38), POFO_BOX_DOUBLE, 0));
@@ -119,6 +122,28 @@ int main()
     CK("menu_draw", pofo_menu_draw(POFO_COORD(1, 2), mtext, 0, 0, 0, 0));
     CK("dialog_extent", pofo_dialog_extent(POFO_COORD(1, 2), "hi", "T"));
     CK("gotoxy", pofo_gotoxy(0, 1));
+    CK("cursor_get", pofo_screen_cursor(POFO_SCREEN_GET));
+    CK("vpos", pofo_screen_vpos(POFO_SCREEN_GET));
+    CK("vmove", pofo_screen_vmove(POFO_SCREEN_RIGHT, 1));
+    CK("refresh", pofo_refresh_screen());
+    CK("status_on", pofo_screen_status_line(1, POFO_COORD(7, 0)));
+    CK("status_off", pofo_screen_status_line(0, POFO_COORD(7, 0)));
+    CK("rom_app", pofo_rom_app());
+    CK("rom_tick", pofo_rom_tick_speed(-1));
+    CK("rom_refresh", pofo_rom_refresh_state(-1));
+    CK("rom_space", pofo_rom_space(-1));
+    CK("rom_power", pofo_rom_power(-1));
+    CK("rom_power_set", pofo_rom_power(0));
+    CK("rom_language", pofo_rom_language(-1));
+    CK("rom_bios_ver", pofo_rom_bios_version(b1, sizeof(b1)));
+    CK("disk_size", pofo_disk_size());
+    CK("disk_valid", pofo_disk_valid(0));
+    CK("disk_setsize", pofo_disk_setsize(9999));
+    CK("serial_params", pofo_serial_params());
+    CK("serial_id", pofo_serial_id());
+    CK("serial_setid", pofo_serial_setid(1, 0));
+    CK("serial_preset", pofo_serial_preset(9, 0, 0));
+    CK("serial_entry", pofo_serial_entry(9, b1));
 
 #ifdef __CALLER_SAVES__
     tiny_fmt(t_line, "REGS CC N=%u BAD=%u SIDI=%u ES=%u\r\n", nfunc, nbad, nsidi, nes);

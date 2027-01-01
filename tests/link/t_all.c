@@ -9,6 +9,8 @@
 #include "pofo_pff.h"
 #include "pofo_event.h"
 #include "pofo_sound.h"
+#include "pofo_disk.h"
+#include "pofo_serial.h"
 #include "tiny.h"
 #include "smartcable.h"
 
@@ -24,8 +26,13 @@ int main()
     unsigned int br;
 
     pofo_clear_screen();
-    pofo_set_cursor_mode(POFO_CURSOR_BLOCK);
+    pofo_screen_cursor(POFO_CURSOR_BLOCK);
     pofo_gotoxy(1, 2);
+    n = pofo_screen_cursor(POFO_SCREEN_GET);
+    n = pofo_screen_vpos(POFO_SCREEN_GET);
+    pofo_screen_vmove(POFO_SCREEN_DOWN, 1);
+    pofo_refresh_screen();
+    pofo_screen_status_line(0, POFO_COORD(7, 0));
     n = pofo_screen_size();
     n = pofo_screen_mode(POFO_SCREEN_40X8);
     pofo_screen_save(POFO_COORD(0, 0), POFO_COORD(1, 9), save);
@@ -42,6 +49,24 @@ int main()
                    POFO_EDIT_BOX_SINGLE, exit_keys);
     n = pofo_rom_version(buf, sizeof(buf));
     n = pofo_rom_int9_revector(-1);
+    n = pofo_rom_app();
+    n = pofo_rom_bios_version(buf, sizeof(buf));
+    n = pofo_rom_tick_speed(-1);
+    n = pofo_rom_refresh_state(-1);
+    n = pofo_rom_space(-1);
+    n = pofo_rom_power(-1);
+    n = pofo_rom_language(-1);
+    pofo_rom_off();
+    n = pofo_disk_size();
+    n = pofo_disk_valid(0);
+    n = pofo_disk_format(0);
+    n = pofo_disk_setsize(8);
+
+    n = pofo_serial_params();
+    n = pofo_serial_id();
+    pofo_serial_setid(0, 0);
+    pofo_serial_preset(4, 0, 0);
+    n = pofo_serial_entry(4, buf);
 
     pofo_gfx_mode(1);
     pofo_gfx_target(0x0780);
