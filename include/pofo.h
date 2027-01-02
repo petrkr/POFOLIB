@@ -12,7 +12,8 @@
 #define POFO_VERSION_PATCH 0
 /* Programs linked with src/pofo_crt0.c hold 'P', MAJOR, MINOR, PATCH at
    DS:0 (pofo__sig). */
-#define POFO_VERSION 0x010000L
+#define POFO_VERSION ((POFO_VERSION_MAJOR * 0x10000L) | \
+                      (POFO_VERSION_MINOR << 8) | POFO_VERSION_PATCH)
 
 /* Split a packed 16-bit value into its high / low byte. */
 #define POFO_HIGH_BYTE(value) ((unsigned char)((value) >> 8))

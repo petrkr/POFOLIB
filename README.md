@@ -20,7 +20,7 @@ Semantic versioning; single source of truth is `include/pofo.h`:
 #define POFO_VERSION_MAJOR 1
 #define POFO_VERSION_MINOR 0
 #define POFO_VERSION_PATCH 0
-#define POFO_VERSION 0x010000L      /* 0xMMmmpp */
+#define POFO_VERSION ...            /* 0xMMmmpp, composed from the three */
 ```
 
 ```c
@@ -33,4 +33,4 @@ At run time: `tiny_fmt(buf, "%u.%u.%u", POFO_VERSION_MAJOR, POFO_VERSION_MINOR,
 POFO_VERSION_PATCH)`. In make, after `include pofo.mk`, `$(POFO_VERSION)` is
 `"M.m.p"`.
 
-Release: bump the four macros, add a `CHANGELOG.md` section, tag `vM.m.p`.
+Release: bump the three macros, add a `CHANGELOG.md` section, tag `vM.m.p`.
