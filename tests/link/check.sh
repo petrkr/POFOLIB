@@ -51,6 +51,24 @@ cmd_headers() {
     echo "headers: $n OK"
 }
 
+# docs INCDIR: every function declared in a header has a comment right
+# above it: the nearest preceding line (#define lines skipped) ends with
+# "*/" or is itself a documented declaration (contiguous group). A blank
+# line ends the group.
+cmd_docs() {
+    bad=$(for h in "$1"/*.h; do
+        awk -v f="$(basename "$h")" '
+            /^[ \t]*$/ { ok = 0; next }
+            /^#/ { if ($0 ~ /\*\/[ \t]*$/) ok = 1; next }
+            /\*\/[ \t]*$/ { ok = 1; next }
+            /^[A-Za-z_].*[A-Za-z0-9_]\(\);/ { if (!ok) print f ":" NR ": " $0; next }
+            { ok = 0 }' "$h"
+    done)
+    [ -z "$bad" ] || { echo "$bad" >&2; die "declarations without a doc comment"; }
+    n=$(cat "$1"/*.h | grep -c '^[A-Za-z_].*[A-Za-z0-9_]();')
+    echo "docs: $n declarations documented OK"
+}
+
 objs() { find "$1" -mindepth 2 -maxdepth 2 -name "*.o" | sort; }
 
 # globals OBJ: "type name" of every defined global symbol.

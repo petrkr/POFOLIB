@@ -3,69 +3,58 @@
 
 #include "pofo.h"
 
-/* Like DOS CLS: clears the 40x8 screen and homes the cursor to 0,0. */
+/* Clears the 40x8 screen and homes the cursor (like CLS). */
 void pofo_screen_clear();
 
-/* Display modes (INT 61h/AH=0Eh). Static PC and Tracked PC show a 40x8
-   window of a logical 80x25 screen; the window moves with Alt+cursor
-   (Static) or follows the cursor (Tracked). A program starts in the
-   Setup "External Mode" and the ROM restores the mode itself when the
-   program exits; a changed mode does not change the Setup settings. */
+/* Display modes (INT 61h/AH=0Eh). PC modes show a 40x8 window of a logical
+   80x25 screen (Static: Alt+cursor moves it; Tracked: follows the cursor).
+   A program starts in the Setup "External Mode"; the ROM restores the mode
+   on exit; Setup settings are never changed. */
 #define POFO_SCREEN_80X25    0x00   /* Static PC */
 #define POFO_SCREEN_40X8     0x01   /* Normal */
 #define POFO_SCREEN_TRACKED  0x02   /* Tracked PC */
 #define POFO_SCREEN_GRAPHICS 0x80
 
-/* pofo_screen_mode(mode): POFO_QUERY returns the current mode;
-   a POFO_SCREEN_* mode sets it and returns the previous one; any other
-   value returns POFO_INVALID_SCREEN_MODE. Switching to 40x8 with the
-   cursor or window off the 40x8 area clears the screen and homes the
-   cursor. No restore needed before exit (see above). */
+/* pofo_screen_mode(mode): POFO_QUERY = get; POFO_SCREEN_* = set, returns the
+   previous mode; else POFO_INVALID_SCREEN_MODE. Switching to 40x8 with the
+   cursor/window off the 40x8 area clears the screen. */
 int pofo_screen_mode();
 
-/* Logical screen size as POFO_COORD(rows, cols): 8x40 in Normal mode,
-   25x80 in Static/Tracked PC mode (INT 61h/AH=0Dh). In Graphics mode it
-   still reports 25x80. Use it to fit text/menus to the visible width. */
+/* Logical screen size as POFO_COORD(rows, cols): 8x40 Normal, 25x80 PC and
+   Graphics modes (INT 61h/AH=0Dh). */
 unsigned int pofo_screen_size();
 
-/* Portfolio INT 61h/AH=0Fh cursor mode. POFO_QUERY returns the
-   current mode; a value of enum pofo_cursor_mode sets it and returns the
-   previous one; any other value returns POFO_INVALID_CURSOR_MODE. */
+/* pofo_screen_cursor(mode): POFO_QUERY = get; enum pofo_cursor_mode = set,
+   returns the previous mode; else POFO_INVALID_CURSOR_MODE. */
 int pofo_screen_cursor();
 
-/* Virtual screen position: top left of the 40x8 window on the logical
-   screen, as POFO_COORD(row, col) (INT 61h/AH=10h). POFO_QUERY
-   returns it; otherwise it is set (row 0..17, column 0..40, not
-   checked) and the previous position is returned. Meaningful in Static
-   and Tracked PC mode. */
+/* pofo_screen_vpos(pos): top left of the 40x8 window on the logical screen,
+   POFO_COORD(row 0..17, col 0..40), not checked. POFO_QUERY = get; else set.
+   Returns the previous position. PC modes only. */
 unsigned int pofo_screen_vpos();
 
-/* Moves the virtual screen position by count lines/columns (0..127) in
-   direction POFO_SCREEN_UP/DOWN/LEFT/RIGHT, clamped to the logical
-   screen; like Alt+cursor, Static and Tracked PC mode only (INT 61h/
-   AH=11h). */
+/* pofo_screen_vmove(direction, count): moves the window by count (0..127)
+   lines/columns, clamped; like Alt+cursor, PC modes only. */
 #define POFO_SCREEN_UP    1
 #define POFO_SCREEN_DOWN  2
 #define POFO_SCREEN_LEFT  3
 #define POFO_SCREEN_RIGHT 4
 void pofo_screen_vmove();
 
-/* Copies the video RAM (B000h) to the LCD (INT 61h/AH=12h). */
+/* Copies video RAM (B000h) to the LCD (INT 61h/AH=12h). */
 void pofo_screen_flush();
 
-/* Shows (enable != 0) or removes (0) the 38-character system status line
-   at pos = POFO_COORD(row, col) of the logical screen, like the LOCK key
-   (INT 61h/AH=2Eh). Remove it with the same pos it was shown at: the
-   text it covered is put back there. */
+/* pofo_screen_status_line(enable, pos): shows (enable != 0) or removes the
+   38-character status line at pos = POFO_COORD(row, col), like the LOCK key.
+   Remove it with the same pos: the covered text is put back there. */
 void pofo_screen_status_line();
 
-/* INT 10h/AH=02h cursor position: pofo_screen_goto(POFO_COORD(row, col)). */
+/* pofo_screen_goto(POFO_COORD(row, col)): INT 10h/AH=02h cursor position. */
 void pofo_screen_goto();
 
-/* top_left/bottom_right use POFO_COORD(), inclusive. buffer is caller-owned
-   (static or malloc'd, at least POFO_SCREEN_SIZE(top_left, bottom_right)
-   bytes) and must be passed to both calls; freeing it (if malloc'd) is the
-   caller's responsibility once it's no longer needed. */
+/* pofo_screen_save(top_left, bottom_right, buffer) and
+   pofo_screen_restore(...) with the same arguments: inclusive POFO_COORD()
+   corners; buffer is caller-owned, at least POFO_SCREEN_SIZE() bytes. */
 void pofo_screen_save();
 void pofo_screen_restore();
 

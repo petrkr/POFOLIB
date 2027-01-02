@@ -1,45 +1,36 @@
 # POFOLIB - Portfolio Libraries
 
+C library (bcc/dev86) for the Atari Portfolio: ROM services (INT 60h/61h),
+graphics, events, smart cable and a tiny libc replacement. Only used
+functions are linked (`pofo.mk` builds a per-project `libpofo.a`).
+
+## Docs
+
+- [docs/API.md](docs/API.md): modules, conventions, errors
+- [docs/GFX.md](docs/GFX.md), [docs/EVENT.md](docs/EVENT.md)
+- [docs/INT60H.md](docs/INT60H.md), [docs/INT61H.md](docs/INT61H.md): ROM calls and quirks
+- [docs/DOS.md](docs/DOS.md): ROM DOS read-past-EOF quirk
+- [docs/TESTING.md](docs/TESTING.md), [examples/](examples/README.md), [CHANGELOG.md](CHANGELOG.md)
+
 ## Versioning
 
-Semantic versioning (`MAJOR.MINOR.PATCH`). The single source of truth is
-`include/pofo.h`:
+Semantic versioning; single source of truth is `include/pofo.h`:
 
 ```c
-#define POFO_VERSION_MAJOR 0
+#define POFO_VERSION_MAJOR 1
 #define POFO_VERSION_MINOR 0
-#define POFO_VERSION_PATCH 1
-#define POFO_VERSION 0x000001L      /* 0xMMmmpp */
+#define POFO_VERSION_PATCH 0
+#define POFO_VERSION 0x010000L      /* 0xMMmmpp */
 ```
 
-The macros cost nothing in the binary.
-
-Require a minimum version at compile time:
-
 ```c
-#include "pofo.h"
-#if POFO_VERSION < 0x000001L
-#error POFOLIB 0.0.1 or newer required
+#if POFO_VERSION < 0x010000L
+#error POFOLIB 1.0.0 or newer required
 #endif
 ```
 
-Print it at run time (links `tiny_fmt` only if you do this):
+At run time: `tiny_fmt(buf, "%u.%u.%u", POFO_VERSION_MAJOR, POFO_VERSION_MINOR,
+POFO_VERSION_PATCH)`. In make, after `include pofo.mk`, `$(POFO_VERSION)` is
+`"M.m.p"`.
 
-```c
-tiny_fmt(buf, "POFOLIB %u.%u.%u", POFO_VERSION_MAJOR,
-         POFO_VERSION_MINOR, POFO_VERSION_PATCH);
-```
-
-In make, after `include pofo.mk`, `$(POFO_VERSION)` holds `"M.m.p"`
-(parsed from `pofo.h`), e.g. for a build id or package name.
-
-Release: bump the four macros in `include/pofo.h`, add a section to
-`CHANGELOG.md`, tag the commit `vM.m.p`.
-
-## Modules
-
-`screen box dialog menu edit gfx pff event rom sound disk serial` wrap ROM
-services (`pofo_<module>_*`); `tiny` and `smartcable` are standalone. The
-`smartcable_*` and `tiny_*` functions deliberately have no `pofo_` prefix:
-object names must stay unique within 14 characters (the `ar` member name
-limit), which `pofo_smartcable_*` / `pofo_tiny_str_*` would break.
+Release: bump the four macros, add a `CHANGELOG.md` section, tag `vM.m.p`.

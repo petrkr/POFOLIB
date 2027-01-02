@@ -5,6 +5,7 @@
 #   structure    one public symbol per object, unique member names
 #   deps         per-object imports match deps.txt (make deps-update)
 #   granularity  every public function links only itself + closure
+#   docs         every function declared in include/*.h has a comment above it
 #   sizes        informational per-member size table (not a test)
 
 include ../../pofo.mk
@@ -49,19 +50,22 @@ $(foreach c,$(CFGS),$(eval $(call cfg,$(c))))
 LIBS := $(foreach c,$(CFGS),$(LIB_$(c)))
 DIRS := $(foreach c,$(CFGS),$(B)/$(c))
 
-.PHONY: all checks matrix headers structure deps deps-update granularity sizes clean
+.PHONY: all checks matrix headers docs structure deps deps-update granularity sizes clean
 
 all:
 	$(MAKE) --no-print-directory -k checks && echo "link tests: OK" || \
 	    { echo "link tests: FAIL"; exit 1; }
 
-checks: matrix headers structure deps granularity
+checks: matrix headers docs structure deps granularity
 
 matrix: $(foreach c,$(CFGS),$(B)/$(c)/matrix.ok)
 	echo "matrix: $(words $(CFGS)) configs OK"
 
 headers:
 	$(CHK) headers $(B)/hdr
+
+docs:
+	$(CHK) docs $(INC)
 
 structure: $(LIB_$(BEST))
 	$(CHK) structure $(B)/$(BEST)
