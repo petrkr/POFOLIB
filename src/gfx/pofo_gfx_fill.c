@@ -2,11 +2,14 @@
 #include "pofo_gfx.h"
 
 /* pofo_gfx_fill(x, y, width, height, mode): clips to the clip rectangle,
-   then per row applies a left edge mask, whole middle bytes (REP STOSB
-   for SET/CLR/PAT) and a right edge mask. mode: 0 CLR, 1 SET, 2 XOR,
-   3 PAT (pattern byte of the row, see pofo_gfx_pattern), 4 COPY (the
-   whole rectangle is the source: same as SET); values above 4 = COPY. Frame: locals
-   at BP-2 .. BP-10. LY counts the absolute row while filling. */
+   then per row applies a left edge mask, whole middle bytes (REP STOSW
+   for SET/CLR/PAT, word XOR for XOR) and a right edge mask; a one-byte
+   span has its own loops. Edges: new = old ^ ((old ^ v) & mask). mode:
+   0 CLR, 1 SET, 2 XOR, 3 PAT (pattern byte of the row, see
+   pofo_gfx_pattern), 4 COPY (the whole rectangle is the source: same as
+   SET); values above 4 = COPY. Frame: locals at BP-2 .. BP-14. LY is the
+   first absolute row (pattern parity), LSTEP the offset from the right
+   edge byte to the next row, LMID the number of whole middle bytes. */
 
 #if __FIRST_ARG_IN_AX__
 #define A_Y 4
@@ -25,6 +28,8 @@
 #define LW -6
 #define LH -8
 #define LROW -10
+#define LSTEP -12
+#define LMID -14
 
 #asm
     .text
@@ -32,7 +37,7 @@
 _pofo_gfx_fill:
     push bp
     mov bp,sp
-    sub sp,#10
+    sub sp,#14
 #if !__CALLER_SAVES__
     push si
     push di
@@ -132,60 +137,70 @@ _pofo_gfx_fill:
     mov ax,#$B000
     mov es,ax
     cld
-.frow:
-    cmp dl,#3
-    jb .fnp
-    mov ax,LY[bp]
-    mov dh,[_pofo_gfx__pat]
-    shr ax,#1
-    jnc .fnp
-    mov dh,[_pofo_gfx__pat+1]
-.fnp:
     mov di,LROW[bp]
-    test si,si
-    jnz .fmulti
-    mov al,bl
-    and al,bh
-    call .fapply
-    jmp .fnext
-.fmulti:
-    mov al,bl
-    call .fapply
-    inc di
-    mov cx,si
-    dec cx
-    jz .flast
     cmp dl,#2
-    jb .fsimple
     je .fxor
-    mov al,dh
-    jmp .fstos
-.fsimple:
+    ja .fpat
+    neg dl                   ! CLR 0, SET FF
+    mov dh,dl
+    jmp .fgo
+.fpat:
+    mov dl,[_pofo_gfx__pat]
+    mov dh,[_pofo_gfx__pat+1]
+    test byte LY[bp],#1
+    jz .fgo
+    xchg dl,dh               ! dl = pattern byte of the current row
+.fgo:
+    test si,si
+    jnz .fsm
+    and bl,bh                ! one byte: one mask
+    mov si,LH[bp]
+.fs1:
     mov al,dl
-    neg al
-.fstos:
-    rep
-    stosb
-    jmp .flast
-.fxor:
-    mov al,#$FF
-.fxl:
+    seg es
+    xor al,[di]
+    and al,bl
+    seg es
+    xor [di],al              ! new = old & ~m | v & m
+    add di,#30
+    xchg dl,dh
+    dec si
+    jnz .fs1
+    br .fdone
+.fsm:
+    mov ax,#30
+    sub ax,si
+    mov LSTEP[bp],ax         ! right edge byte -> next row
+    dec si
+    mov LMID[bp],si          ! whole middle bytes
+    mov si,LH[bp]
+.fsrow:
+    mov al,dl
+    seg es
+    xor al,[di]
+    and al,bl
     seg es
     xor [di],al
     inc di
-    loop .fxl
-.flast:
-    mov al,bh
-    call .fapply
-.fnext:
-    add LROW[bp],#30
-    mov ax,LY[bp]
-    inc ax
-    mov LY[bp],ax
-    mov ax,LH[bp]
-    dec ax
-    mov LH[bp],ax
-    jnz .frow
+    mov cx,LMID[bp]
+    mov al,dl
+    mov ah,dl
+    shr cx,#1
+    rep
+    stosw
+    jnc .fsr
+    stosb
+.fsr:
+    mov al,dl
+    seg es
+    xor al,[di]
+    and al,bh
+    seg es
+    xor [di],al
+    add di,LSTEP[bp]
+    xchg dl,dh
+    dec si
+    jnz .fsrow
 .fdone:
     push ds
     pop es
@@ -196,34 +211,49 @@ _pofo_gfx_fill:
     mov sp,bp
     pop bp
     ret
-! es:[di] op= al per mode in dl
-.fapply:
-    cmp dl,#1
-    jb .fclr
-    je .fset
-    cmp dl,#3
-    jae .fpat
+.fxor:
+    test si,si
+    jnz .fxm
+    and bl,bh
+    mov si,LH[bp]
+.fu1:
+    seg es
+    xor [di],bl
+    add di,#30
+    dec si
+    jnz .fu1
+    br .fdone
+.fxm:
+    mov ax,#30
+    sub ax,si
+    mov LSTEP[bp],ax
+    dec si
+    mov LMID[bp],si
+    mov si,LH[bp]
+    mov ax,#$FFFF
+.fxrow:
+    seg es
+    xor [di],bl
+    inc di
+    mov cx,LMID[bp]
+    shr cx,#1
+    jnc .fxw
     seg es
     xor [di],al
-    ret
-! pattern: new = old & ~mask | pattern byte (dh) & mask
-.fpat:
-    mov cl,dh
-    and cl,al
-    not al
+    inc di
+.fxw:
+    jcxz .fxr
+.fxl:
     seg es
-    and al,[di]
-    or al,cl
+    xor [di],ax
+    inc di
+    inc di
+    loop .fxl
+.fxr:
     seg es
-    mov [di],al
-    ret
-.fset:
-    seg es
-    or [di],al
-    ret
-.fclr:
-    not al
-    seg es
-    and [di],al
-    ret
+    xor [di],bh
+    add di,LSTEP[bp]
+    dec si
+    jnz .fxrow
+    br .fdone
 #endasm
