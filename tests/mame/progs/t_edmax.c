@@ -28,8 +28,8 @@ int main()
     a[0] = 'L'; a[1] = 'i'; a[2] = 'm'; a[3] = 0;
     fill(b, 250);
     v[0] = 0;
-    r = pofo_line_edit(POFO_COORD(2, 2), a, b, v, 7, 20,
-                       POFO_EDIT_MODE_CLEAR_ON_ENTRY, POFO_EDIT_BOX_SINGLE,
+    r = pofo_edit_line(POFO_COORD(2, 2), a, b, v, 7, 20,
+                       POFO_EDIT_MODE_CLEAR_ON_ENTRY, POFO_BOX_SINGLE,
                        exit_keys);
     pofo_screen_restore(POFO_COORD(0, 0), FULL_BR, area);
     ra = r;
@@ -37,11 +37,11 @@ int main()
     fill(a, 253);
     b[0] = 0;
     pofo_screen_save(POFO_COORD(0, 0), FULL_BR, area);
-    r = pofo_line_edit(POFO_COORD(2, 2), a, b, v, 7, 20,
-                       POFO_EDIT_MODE_CLEAR_ON_ENTRY, POFO_EDIT_BOX_SINGLE,
+    r = pofo_edit_line(POFO_COORD(2, 2), a, b, v, 7, 20,
+                       POFO_EDIT_MODE_CLEAR_ON_ENTRY, POFO_BOX_SINGLE,
                        exit_keys);
     pofo_screen_restore(POFO_COORD(0, 0), FULL_BR, area);
-    pofo_gotoxy(0, 1);
+    pofo_screen_goto(POFO_COORD(1, 0));
     tiny_fmt(t_line, "A %d %s\r\n", ra, v);
     tiny_con_puts(t_line);
     tiny_fmt(t_line, "B %d %s\r\n", r, v);

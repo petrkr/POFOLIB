@@ -131,7 +131,7 @@ Tracked -> 40x8 cleared the screen and homed the cursor; 40x8 -> 80x25
 and 80x25 -> Tracked kept the text. The "only if off screen" condition
 was not tested.
 
-Wrapped by pofo_screen_mode() (POFO_SCREEN_GET = get).
+Wrapped by pofo_screen_mode() (POFO_QUERY = get).
 
 ## INT 61h / 0Fh - Get/Set cursor mode
 
@@ -144,7 +144,7 @@ The ROM derives the mode from two flag bits, so BL is always 0..2.
 Tested in MAME: the initial mode of a program is 2 (block); set and get
 read back, set returns the previous mode.
 
-Wrapped by pofo_screen_cursor() (POFO_SCREEN_GET = get; values other
+Wrapped by pofo_screen_cursor() (POFO_QUERY = get; values other
 than -1, 0..2 are rejected without calling the ROM).
 
 ## INT 61h / 10h - Get/Set virtual screen position
@@ -159,7 +159,7 @@ when a set changes the position. BX is preserved, SI is clobbered (set to
 Tested in MAME: get returns 0,0 initially and follows AH=11h moves; set
 (3,5) returned the old position 0,0 and read back as 3,5.
 
-Wrapped by pofo_screen_vpos() (POFO_SCREEN_GET = get; the wrapper
+Wrapped by pofo_screen_vpos() (POFO_QUERY = get; the wrapper
 restores SI).
 
 ## INT 61h / 11h - Move virtual screen
@@ -185,7 +185,7 @@ preserved.
 Tested in MAME: the call returns with the registers unchanged (the
 effect is not observable through the test API, VRAM is shown anyway).
 
-Wrapped by pofo_refresh_screen().
+Wrapped by pofo_screen_flush().
 
 ## INT 61h / 15h - Sound generation
 
@@ -271,7 +271,7 @@ Tested in MAME: after boot 0/2/4/6 return 1 and 8 returns 29411. Set
 followed by get returns the set value for all five. With the default
 duration dial("123") takes 611 ms; DX = 0 takes 1361 ms.
 
-Wrapped by pofo_sound_state() (-1 = query only; what 0..4 = the five
+Wrapped by pofo_sound_state() (POFO_QUERY (-1) = query only; what 0..4 = the five
 pairs; DX is cleared before the get, so 0..3 return 0/1).
 
 ## INT 61h / 19h - Get serial port parameters
@@ -353,7 +353,7 @@ port 8040h accordingly.
 
 Tested in MAME: 0 after boot; set 1 then get returns 1; restored.
 
-Wrapped by pofo_rom_tick_speed() (-1 = query only; queries first, so it
+Wrapped by pofo_rom_tick_speed() (POFO_QUERY (-1) = query only; queries first, so it
 returns the previous value).
 
 ## INT 61h / 1Fh - Get-key/NMI invoked screen refresh
@@ -370,7 +370,7 @@ documented and not wrapped.
 Tested in MAME: 0/0 after boot; set 0101h then get returns 0101h;
 restored.
 
-Wrapped by pofo_rom_refresh_state() (-1 = query only; queries first).
+Wrapped by pofo_rom_refresh_state() (POFO_QUERY (-1) = query only; queries first).
 
 ## INT 61h / 20h - Revectoring of INT 9h
 
@@ -386,7 +386,7 @@ restores the INT 9 vector continuously (tens of thousands of times
 within seconds); after AX=2001h DL=0 an own INT 9 hook stays installed
 and receives every key make/break.
 
-Wrapped by pofo_rom_int9_revector() (-1 = query only).
+Wrapped by pofo_rom_int9_revector() (POFO_QUERY (-1) = query only).
 
 ## INT 61h / 24h - Get/Set ROM/CCM space state
 
@@ -405,7 +405,7 @@ writes DL before it checks DH, and a DL above 3 clears bit 01h of
 Tested in MAME: 0000h after boot; set 0101h then get returns 0101h
 (card A: mapped and permanently enabled); restored to 0000h.
 
-Wrapped by pofo_rom_space() (-1 = query only, which selects AL = 0).
+Wrapped by pofo_rom_space() (POFO_QUERY (-1) = query only, which selects AL = 0).
 
 ## INT 61h / 26h - Get/Set power control
 
@@ -424,7 +424,7 @@ quirk).
 Tested in MAME: 0 after boot; the sequence 0, 1, 2 reads back 0, 1, 2
 and the wrapper's set 2 from 0 reads back 2; restored.
 
-Wrapped by pofo_rom_power() (-1 = query only). A set issues 0, 1, ..,
+Wrapped by pofo_rom_power() (POFO_QUERY (-1) = query only). A set issues 0, 1, ..,
 state in turn, which works around the quirk above.
 
 ## INT 61h / 28h - Get/Set text/keyboard language
@@ -442,7 +442,7 @@ The ROM does not range check them.
 Tested in MAME: 0000h after boot; set 0203h then get returns 0203h;
 restored.
 
-Wrapped by pofo_rom_language() (-1 = query only: bit 7 set in both bytes
+Wrapped by pofo_rom_language() (POFO_QUERY (-1) = query only: bit 7 set in both bytes
 makes the set call a no-op that still returns the old value).
 
 ## INT 61h / 2Ch - Get BIOS version number

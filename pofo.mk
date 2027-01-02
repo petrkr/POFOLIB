@@ -33,7 +33,7 @@
 # your own sources with -I$(POFO_INC) and the same flags as the instance
 # they link against.
 #
-# Modules (src/<module>/*.c): screen box dialog menu edit rom tiny smartcable gfx pff event sound disk.
+# Modules (src/<module>/*.c): screen box dialog menu edit rom tiny smartcable gfx pff event sound disk serial.
 # POFO_MODULES (default: all) or the optional 4th argument (space
 # separated; empty means POFO_MODULES) selects what goes in the archive.
 # Modules do not depend on each other; each is self-contained.

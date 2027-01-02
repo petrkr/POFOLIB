@@ -2,7 +2,7 @@
 
 /* INT 61h/AH=0Eh get (AL=0) or set (AL=1, DL = mode) screen mode; DL
    comes back as the current (get) or previous (set) mode and is
-   returned zero-extended. POFO_SCREEN_GET (-1) selects get; a set value
+   returned zero-extended. POFO_QUERY (-1) selects get; a set value
    other than 0, 1, 2 or 0x80 returns POFO_INVALID_SCREEN_MODE (-1)
    without calling the ROM. The argument is read from the stack (AX
    under __FIRST_ARG_IN_AX__). */

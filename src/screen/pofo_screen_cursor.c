@@ -2,7 +2,7 @@
 
 /* INT 61h/AH=0Fh cursor mode: AL=0 get, AL=1 set with BL = mode. The
    argument is read from the stack (AX under __FIRST_ARG_IN_AX__);
-   POFO_SCREEN_GET (-1) selects get, any other value but 0..2 returns
+   POFO_QUERY (-1) selects get, any other value but 0..2 returns
    POFO_INVALID_CURSOR_MODE (-1). BL comes back as the current (get) or
    previous (set) mode and is returned zero-extended. */
 

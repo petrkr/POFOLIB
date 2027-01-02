@@ -1,4 +1,4 @@
-/* Template for pofo_draw_box (BOX_EX 0) and pofo_draw_box_ex (BOX_EX 1):
+/* Template for pofo_box_draw (BOX_EX 0) and pofo_box_draw_ex (BOX_EX 1):
    INT 60h/AH=09h Draw Box. The plain variant fixes style = single line
    and page = 0. Each .c defines BOX_EX and includes this file, so the two
    are separate archive members and a program pays only for the one it
@@ -21,11 +21,11 @@
 #asm
     .text
 #if BOX_EX
-    export _pofo_draw_box_ex
-_pofo_draw_box_ex:
+    export _pofo_box_draw_ex
+_pofo_box_draw_ex:
 #else
-    export _pofo_draw_box
-_pofo_draw_box:
+    export _pofo_box_draw
+_pofo_box_draw:
 #endif
     mov bx,sp
 #if __FIRST_ARG_IN_AX__

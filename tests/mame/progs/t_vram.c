@@ -167,7 +167,7 @@ int main()
     rom_refresh();
     wait_key();
     pofo_gfx_mode(0);
-    pofo_clear_screen();
+    pofo_screen_clear();
 
     tiny_fmt(buf, "a bad lo=%u hi=%u", bad_lo, bad_hi);
     out(buf);

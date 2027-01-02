@@ -20,42 +20,42 @@ int main()
 {
     int m, i;
 
-    c0 = pofo_screen_cursor(POFO_SCREEN_GET);
+    c0 = pofo_screen_cursor(POFO_QUERY);
     c1 = pofo_screen_cursor(POFO_CURSOR_UNDERLINE);
-    c2 = pofo_screen_cursor(POFO_SCREEN_GET);
+    c2 = pofo_screen_cursor(POFO_QUERY);
     pofo_screen_cursor(c0);
 
     m = pofo_screen_mode(POFO_SCREEN_80X25);
-    v[0] = pofo_screen_vpos(POFO_SCREEN_GET);
+    v[0] = pofo_screen_vpos(POFO_QUERY);
     v[1] = pofo_screen_vpos(POFO_COORD(3, 5));
-    v[2] = pofo_screen_vpos(POFO_SCREEN_GET);
+    v[2] = pofo_screen_vpos(POFO_QUERY);
     pofo_screen_vmove(POFO_SCREEN_RIGHT, 4);
-    v[3] = pofo_screen_vpos(POFO_SCREEN_GET);
+    v[3] = pofo_screen_vpos(POFO_QUERY);
     pofo_screen_vmove(POFO_SCREEN_DOWN, 2);
-    v[4] = pofo_screen_vpos(POFO_SCREEN_GET);
+    v[4] = pofo_screen_vpos(POFO_QUERY);
     pofo_screen_vmove(POFO_SCREEN_LEFT, 20);
-    v[5] = pofo_screen_vpos(POFO_SCREEN_GET);
+    v[5] = pofo_screen_vpos(POFO_QUERY);
     pofo_screen_vmove(POFO_SCREEN_UP, 1);
-    v[6] = pofo_screen_vpos(POFO_SCREEN_GET);
+    v[6] = pofo_screen_vpos(POFO_QUERY);
     pofo_screen_vmove(POFO_SCREEN_DOWN, 50);
-    v[7] = pofo_screen_vpos(POFO_SCREEN_GET);
+    v[7] = pofo_screen_vpos(POFO_QUERY);
     pofo_screen_vmove(POFO_SCREEN_RIGHT, 100);
-    v[8] = pofo_screen_vpos(POFO_SCREEN_GET);
+    v[8] = pofo_screen_vpos(POFO_QUERY);
     pofo_screen_vpos(POFO_COORD(0, 0));
-    pofo_refresh_screen();
+    pofo_screen_flush();
     pofo_screen_mode(m);
 
-    pofo_clear_screen();
-    pofo_gotoxy(0, 0);
+    pofo_screen_clear();
+    pofo_screen_goto(POFO_COORD(0, 0));
     tiny_con_puts("SLTEST");
     pofo_screen_status_line(1, POFO_COORD(7, 0));
     t_getkey();
     pofo_screen_status_line(0, POFO_COORD(7, 0));
-    pofo_gotoxy(0, 1);
+    pofo_screen_goto(POFO_COORD(1, 0));
     tiny_con_puts("SLOFF");
     t_getkey();
 
-    pofo_clear_screen();
+    pofo_screen_clear();
     tiny_fmt(t_line, "C %d %d %d\r\n", c0, c1, c2);
     tiny_con_puts(t_line);
     tiny_con_puts("V");

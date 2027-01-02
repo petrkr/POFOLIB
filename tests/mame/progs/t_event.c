@@ -85,7 +85,7 @@ static void run()
         k = t_getkey() & 0xFF;
     } while (k != 'q');
     pofo_gfx_mode(0);
-    pofo_clear_screen();
+    pofo_screen_clear();
     rc = pofo_event_done(POFO_EV_SCREEN_MODE);
     tiny_fmt(t_line, "EVENT %u done %u events %u %u\r\n", bmode, rc, events,
              last_ev);

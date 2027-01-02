@@ -1,7 +1,7 @@
 /* cursor: step the hardware cursor through off/underline/block, one
    labelled line per mode, and restore the original mode at exit.
    Demonstrates pofo_screen_cursor (returns the old mode) and
-   pofo_gotoxy (column, row). Modules: screen, tiny. */
+   pofo_screen_goto (row, column). Modules: screen, tiny. */
 #include "pofo_screen.h"
 #include "tiny.h"
 
@@ -20,7 +20,7 @@ static void wait_key()
 static void put(row)
 int row;
 {
-    pofo_gotoxy(0, row);
+    pofo_screen_goto(POFO_COORD(row, 0));
     tiny_con_puts(buf);
 }
 
@@ -30,7 +30,7 @@ int main()
     int prev;
     int mode;
 
-    pofo_clear_screen();
+    pofo_screen_clear();
     tiny_str_copy(buf, "cursor: pofo_screen_cursor");
     put(0);
     old = pofo_screen_cursor(POFO_CURSOR_UNDERLINE);
@@ -40,7 +40,7 @@ int main()
         prev = pofo_screen_cursor(mode);
         tiny_fmt(buf, "Mode %s (prev %d) press a key", names[mode], prev);
         put(2 + mode);
-        pofo_gotoxy(tiny_str_len(buf) + 1, 2 + mode);   /* cursor after label */
+        pofo_screen_goto(POFO_COORD(2 + mode, tiny_str_len(buf) + 1));   /* cursor after label */
         wait_key();
     }
     if (old != POFO_INVALID_CURSOR_MODE)

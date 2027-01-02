@@ -9,6 +9,7 @@
    convention - so never call libc string functions from C code
    compiled with -C-f, use these. */
 
+/* tiny_str_len(str): length without the terminator. */
 unsigned int tiny_str_len();
 
 /* tiny_str_copy(dst, src): copies src including its terminator; returns
@@ -16,13 +17,15 @@ unsigned int tiny_str_len();
    naturally. */
 char *tiny_str_copy();
 
-/* tiny_mem_copy(dst, src, count) */
+/* tiny_mem_copy(dst, src, count): copies count bytes; no return value. */
 void tiny_mem_copy();
 
 /* DOS handle 1 (stdout) write - exactly what printf/fwrite ended up
    doing through stdio, minus the buffering.
-   tiny_con_write(text, length) */
+   tiny_con_write(text, length): writes length bytes; no return value. */
 void tiny_con_write();
+/* tiny_con_puts(str): writes the zero-terminated str to stdout (no
+   newline added); no return value. */
 void tiny_con_puts();
 
 /* Tiny sprintf: tiny_fmt(out, format, ...). Conversions: %s string,

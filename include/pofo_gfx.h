@@ -113,8 +113,8 @@ void pofo_gfx_text();
    them only; COPY draws the dark and the light pixels inside the mask. */
 void pofo_gfx_bitmap();
 
-/* pofo_gfx_text_w(string): width in pixels in the current font. */
-int pofo_gfx_text_w();
+/* pofo_gfx_text_width(string): width in pixels in the current font. */
+int pofo_gfx_text_width();
 
 /* pofo_gfx_line_pitch(): line pitch of the current font (0 if none). */
 int pofo_gfx_line_pitch();

@@ -1,14 +1,14 @@
-box/pofo_draw_box.o:
-box/pofo_draw_box_ex.o:
+box/pofo_box_draw.o:
+box/pofo_box_draw_ex.o:
 dialog/pofo__dialog_show.o:
+dialog/pofo_dialog_error.o: pofo__dialog_show
 dialog/pofo_dialog_extent.o:
-dialog/pofo_error_dialog.o: pofo__dialog_show
-dialog/pofo_message_dialog.o: pofo__dialog_show
+dialog/pofo_dialog_message.o: pofo__dialog_show
 disk/pofo_disk_format.o:
 disk/pofo_disk_setsize.o:
 disk/pofo_disk_size.o:
 disk/pofo_disk_valid.o:
-edit/pofo_line_edit.o:
+edit/pofo_edit_line.o:
 event/pofo_event__hook.o:
 event/pofo_event_done.o: pofo_event__h10 pofo_event__h16 pofo_event__hook
 event/pofo_event_init.o: pofo_event__h10 pofo_event__h16 pofo_event__hook
@@ -27,11 +27,11 @@ gfx/pofo_gfx_pixel.o: pofo_gfx_fill
 gfx/pofo_gfx_rect.o: pofo_gfx_fill
 gfx/pofo_gfx_target.o:
 gfx/pofo_gfx_text.o: pofo_gfx__cx0 pofo_gfx__cx1 pofo_gfx__cy0 pofo_gfx__cy1 pofo_gfx__fnt pofo_gfx__pat pofo_gfx__tgt
-gfx/pofo_gfx_text_w.o: pofo_gfx__fnt
+gfx/pofo_gfx_text_width.o: pofo_gfx__fnt
 gfx/pofo_gfx_vline.o: pofo_gfx_fill
 menu/pofo_menu_draw.o:
-menu/pofo_menu_getsize.o:
 menu/pofo_menu_show.o:
+menu/pofo_menu_size.o:
 pff/pofo_pff_4x6.o:
 pff/pofo_pff_6x9.o:
 rom/pofo_rom_app.o:
@@ -44,10 +44,10 @@ rom/pofo_rom_refresh_state.o:
 rom/pofo_rom_space.o:
 rom/pofo_rom_tick_speed.o:
 rom/pofo_rom_version.o:
-screen/pofo_clear_screen.o:
-screen/pofo_gotoxy.o:
-screen/pofo_refresh_screen.o:
+screen/pofo_screen_clear.o:
 screen/pofo_screen_cursor.o:
+screen/pofo_screen_flush.o:
+screen/pofo_screen_goto.o:
 screen/pofo_screen_mode.o:
 screen/pofo_screen_restore.o:
 screen/pofo_screen_save.o:

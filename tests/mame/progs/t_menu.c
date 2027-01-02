@@ -10,10 +10,10 @@ int r;
 int main()
 {
     pofo_screen_save(T_AREA_TL, T_AREA_BR, area);
-    pofo_menu_getsize(POFO_COORD(1, 2), mtext, 0, &br);
+    pofo_menu_size(POFO_COORD(1, 2), mtext, 0, &br);
     r = pofo_menu_show(POFO_COORD(1, 2), mtext, 0, 0, 0, 0);
     pofo_screen_restore(T_AREA_TL, T_AREA_BR, area);
-    pofo_gotoxy(0, 1);
+    pofo_screen_goto(POFO_COORD(1, 0));
     if (r == -1)
         tiny_con_puts("ESC\r\n");
     else {

@@ -1,7 +1,7 @@
 #include "pofo_edit.h"
 
 /*
- * pofo_line_edit(top_left, title, prompt, value, max, width, mode,
+ * pofo_edit_line(top_left, title, prompt, value, max, width, mode,
  *                window, exit_keys): see pofo_edit.h.
  *
  * Hand-written for size. No static data: a stack frame holds
@@ -50,8 +50,8 @@
 
 #asm
     .text
-    export _pofo_line_edit
-_pofo_line_edit:
+    export _pofo_edit_line
+_pofo_edit_line:
     mov bx,sp
 #if !__CALLER_SAVES__
     push si
@@ -127,7 +127,7 @@ _pofo_line_edit:
 
 ! Copy the DS:SI string with its \0 to ES:DI; CX = characters still
 ! allowed. Over the limit it drops its own return address and returns
-! POFO_EDIT_TEXT_TOO_LONG from pofo_line_edit.
+! POFO_EDIT_TEXT_TOO_LONG from pofo_edit_line.
 .le_copy:
     lodsb
     stosb

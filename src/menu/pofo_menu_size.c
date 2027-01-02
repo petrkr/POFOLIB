@@ -1,7 +1,7 @@
 #include "pofo_menu.h"
 
 /*
- * pofo_menu_getsize(top_left, text, values, bottom_right_out): size of
+ * pofo_menu_size(top_left, text, values, bottom_right_out): size of
  * the box INT 60h/AH=0Fh draws (see pofo_menu.h).
  *
  * Computed here instead of calling INT 60h/AH=10h: with values, AH=10h
@@ -36,8 +36,8 @@
 
 #asm
     .text
-    export _pofo_menu_getsize
-_pofo_menu_getsize:
+    export _pofo_menu_size
+_pofo_menu_size:
     mov bx,sp
 #if __FIRST_ARG_IN_AX__
     push ax

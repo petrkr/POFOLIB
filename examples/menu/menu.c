@@ -8,8 +8,8 @@
    ("inactive") while the submenu is open; going back shows it
    interactive again. The type_depth limit is a visible height in rows (borders
    included), not a nesting depth: always set it on 40x8.
-   Demonstrates pofo_menu_getsize, pofo_menu_show, screen save/restore.
-   Modules: screen, menu, tiny (output). */
+   Demonstrates pofo_menu_size, pofo_menu_show, screen save/restore.
+   Modules: screen, menu, tiny. */
 #include "pofo_screen.h"
 #include "pofo_menu.h"
 #include "tiny.h"
@@ -62,7 +62,7 @@ int main()
     int r;
     struct level *lv;
 
-    pofo_clear_screen();
+    pofo_screen_clear();
     tiny_con_puts("menu: two levels, ESC = back");
     depth = 0;
     push(&stack[0], POFO_COORD(1, 0), main_menu);
@@ -70,7 +70,7 @@ int main()
     for (;;) {
         lv = &stack[depth];
         if (!lv->shown) {
-            if (pofo_menu_getsize(lv->top_left, lv->text, 0, &lv->bottom_right) > SAVE_MAX)
+            if (pofo_menu_size(lv->top_left, lv->text, 0, &lv->bottom_right) > SAVE_MAX)
                 break;
             pofo_screen_save(lv->top_left, lv->bottom_right, lv->save);
             lv->shown = 1;
@@ -102,7 +102,7 @@ int main()
             pop(&stack[depth]);
         depth--;
     }
-    pofo_gotoxy(0, 6);
+    pofo_screen_goto(POFO_COORD(6, 0));
     tiny_con_puts(out);
     return 0;
 }

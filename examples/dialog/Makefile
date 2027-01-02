@@ -3,7 +3,7 @@ include ../../pofo.mk
 .DEFAULT_GOAL := dialog.com
 
 FLAGS := -0 -Md -O
-$(eval $(call pofo_lib,LIB,build,$(FLAGS),screen dialog))
+$(eval $(call pofo_lib,LIB,build,$(FLAGS),screen dialog tiny))
 
 dialog.com: dialog.c $(LIB)
 	$(BCC) $(FLAGS) -I$(POFO_INC) -o $@ dialog.c $(LIB)

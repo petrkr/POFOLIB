@@ -35,3 +35,11 @@ In make, after `include pofo.mk`, `$(POFO_VERSION)` holds `"M.m.p"`
 
 Release: bump the four macros in `include/pofo.h`, add a section to
 `CHANGELOG.md`, tag the commit `vM.m.p`.
+
+## Modules
+
+`screen box dialog menu edit gfx pff event rom sound disk serial` wrap ROM
+services (`pofo_<module>_*`); `tiny` and `smartcable` are standalone. The
+`smartcable_*` and `tiny_*` functions deliberately have no `pofo_` prefix:
+object names must stay unique within 14 characters (the `ar` member name
+limit), which `pofo_smartcable_*` / `pofo_tiny_str_*` would break.

@@ -1,6 +1,6 @@
 #include "pofo_screen.h"
 
-void pofo_clear_screen()
+void pofo_screen_clear()
 {
 #asm
     mov ax,#$0600

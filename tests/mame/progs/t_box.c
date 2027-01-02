@@ -4,8 +4,8 @@
 
 int main()
 {
-    pofo_draw_box(POFO_COORD(1, 0), POFO_COORD(4, 9));
-    pofo_draw_box_ex(POFO_COORD(1, 15), POFO_COORD(4, 24), POFO_BOX_DOUBLE, 0);
-    pofo_gotoxy(0, 5);  /* END line goes here, prompt scrolls nothing */
+    pofo_box_draw(POFO_COORD(1, 0), POFO_COORD(4, 9));
+    pofo_box_draw_ex(POFO_COORD(1, 15), POFO_COORD(4, 24), POFO_BOX_DOUBLE, 0);
+    pofo_screen_goto(POFO_COORD(5, 0));  /* END line goes here, prompt scrolls nothing */
     return 0;
 }

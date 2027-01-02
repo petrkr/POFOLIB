@@ -22,7 +22,7 @@ int main()
     mov [bx+2],ds
     mov [bx+4],cs
 #endasm
-    pofo_clear_screen();
+    pofo_screen_clear();
     tiny_con_puts("lowmem: no libdos crt0\r\n");
     tiny_con_puts(counter == 0 ? "BSS zeroed: OK\r\n" : "BSS zeroed: FAIL\r\n");
     tiny_fmt(line, "fmt: %u %d %x %i\r\n", 42, -7, 0xab, addr);

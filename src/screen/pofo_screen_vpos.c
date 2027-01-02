@@ -2,7 +2,7 @@
 
 /* INT 61h/AH=10h get (AL=0) or set (AL=1, DH = row, DL = column)
    virtual screen position; DX comes back as the position before the
-   call. POFO_SCREEN_GET (-1) selects get. The argument is read from the
+   call. POFO_QUERY (-1) selects get. The argument is read from the
    stack (AX under __FIRST_ARG_IN_AX__). The ROM leaves SI clobbered
    (0171h), saved here unless __CALLER_SAVES__. */
 

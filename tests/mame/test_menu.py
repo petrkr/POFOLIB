@@ -53,7 +53,7 @@ def test_menu_values(com):
 ])
 def test_menu_long_title(com, case):
     """Title ("Network setting X", 17 chars) longer than the items:
-    pofo_menu_getsize must match the box AH=0Fh draws."""
+    pofo_menu_size must match the box AH=0Fh draws."""
     com.start("TMENUT")
     drawn = None
     for c in "ABCD":

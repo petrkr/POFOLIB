@@ -1,6 +1,6 @@
 #include "dialog_int.h"
 
-/* pofo_error_dialog(top_left, text): loads the registers of
+/* pofo_dialog_error(top_left, text): loads the registers of
    pofo__dialog_show (see there) from the stack and jumps to it. */
 
 #if __FIRST_ARG_IN_AX__
@@ -11,8 +11,8 @@
 
 #asm
     .text
-    export _pofo_error_dialog
-_pofo_error_dialog:
+    export _pofo_dialog_error
+_pofo_dialog_error:
     mov bx,sp
 #if __FIRST_ARG_IN_AX__
     mov dx,ax

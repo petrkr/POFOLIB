@@ -247,7 +247,7 @@ draws max(title, items) + maxValue + 5. A title longer than the items
 therefore makes AH=10h's box too narrow (e.g. title 16, items 7, value 5:
 AH=10h 21 columns, drawn 26). Without values, or with a title no longer
 than the longest item, both agree. BX is rows x AH=10h's own columns.
-pofo_menu_getsize does not call AH=10h; it computes the AH=0Fh geometry
+pofo_menu_size does not call AH=10h; it computes the AH=0Fh geometry
 (see AH=0Fh above).
 
 ## INT 60h / 12h - Message windows
@@ -256,7 +256,7 @@ Input: BH = video page number, DX = top left of box, DS:SI = message text
 Output: none.
 Displays DS:SI text in a double-line box; first line is the title. Used
 for info messages like "Loading", "Saving", etc. (this is what
-pofo_message_dialog wraps). No auto-restore - caller must save/restore the
+pofo_dialog_message wraps). No auto-restore - caller must save/restore the
 screen underneath, same as menu handling.
 
 ## INT 60h / 14h - Error windows
@@ -265,4 +265,4 @@ Input: BH = video page number, DX = top left of box, CX = must be
 Output: none.
 Displays DS:SI text in a double-line box; first line is the title. Blocks
 until a keypress, then the ROM erases it itself and restores what was
-underneath (confirmed by direct test, see pofo_error_dialog) - unlike AH=12h, no manual save/restore needed.
+underneath (confirmed by direct test, see pofo_dialog_error) - unlike AH=12h, no manual save/restore needed.

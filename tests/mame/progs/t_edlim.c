@@ -1,4 +1,4 @@
-/* Title + prompt over the 253 char limit: pofo_line_edit must return
+/* Title + prompt over the 253 char limit: pofo_edit_line must return
    POFO_EDIT_TEXT_TOO_LONG without showing UI, leave value alone and
    leave the stack intact. Prints "<total> <ret> <value kept>" per case. */
 #include "t_util.h"
@@ -26,8 +26,8 @@ int la, lb, nl;
     fill(a, la);
     fill(b, lb);
     v[0] = 'k'; v[1] = 'e'; v[2] = 'e'; v[3] = 'p'; v[4] = 0;
-    r = pofo_line_edit(POFO_COORD(2, 2), a, b, v, 7, 20,
-                       POFO_EDIT_MODE_CLEAR_ON_ENTRY, POFO_EDIT_BOX_SINGLE,
+    r = pofo_edit_line(POFO_COORD(2, 2), a, b, v, 7, 20,
+                       POFO_EDIT_MODE_CLEAR_ON_ENTRY, POFO_BOX_SINGLE,
                        exit_keys);
     tiny_fmt(t_line, "%u %d %s", la + lb, r, v);
     tiny_con_puts(t_line);
@@ -37,7 +37,7 @@ int la, lb, nl;
 
 int main()
 {
-    pofo_gotoxy(0, 1);
+    pofo_screen_goto(POFO_COORD(1, 0));
     edit(254, 0, 1);
     edit(0, 254, 1);
     edit(127, 127, 1);

@@ -2,7 +2,7 @@
 #include "pofo_gfx.h"
 #include "pofo_gfx__int.h"
 
-int pofo_gfx_text_w(str)
+int pofo_gfx_text_width(str)
 unsigned char *str;
 {
     unsigned char *s;

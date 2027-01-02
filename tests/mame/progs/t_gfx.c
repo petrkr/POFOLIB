@@ -89,21 +89,21 @@ int main()
     pofo_gfx_pixel(239, 20, POFO_GFX_SET);
     pofo_gfx_pixel(0, 21, POFO_GFX_SET);
     draw_modes();
-    w = pofo_gfx_text_w("ABAB");
+    w = pofo_gfx_text_width("ABAB");
     lp = pofo_gfx_line_pitch();
     pofo_gfx_flush(0, 63);
     t_getkey();
 
     rc6 = pofo_gfx_font(pofo_pff_6x9);
     lp6 = pofo_gfx_line_pitch();
-    w6 = pofo_gfx_text_w("abcd");
+    w6 = pofo_gfx_text_width("abcd");
     rc4 = pofo_gfx_font(pofo_pff_4x6);
     lp4 = pofo_gfx_line_pitch();
-    w4 = pofo_gfx_text_w("abcd");
+    w4 = pofo_gfx_text_width("abcd");
 
     pofo_gfx_target(0);
     pofo_gfx_mode(0);
-    pofo_clear_screen();
+    pofo_screen_clear();
     tiny_fmt(t_line, "GFX %d %d %d %d %u %d %d %d %d %d %d\r\n", rc, rcbad,
              w, lp, get_ds(), rc6, lp6, w6, rc4, lp4, w4);
     tiny_con_puts(t_line);

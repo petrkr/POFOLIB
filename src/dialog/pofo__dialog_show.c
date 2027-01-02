@@ -1,8 +1,8 @@
 #include "dialog_int.h"
 
 /*
- * pofo__dialog_show: shared core of pofo_message_dialog and
- * pofo_error_dialog (internal, register entry, not callable from C).
+ * pofo__dialog_show: shared core of pofo_dialog_message and
+ * pofo_dialog_error (internal, register entry, not callable from C).
  *
  *   AX = INT 60h action (0x1200 message / 0x1400 error), AL must be 0
  *   DX = top_left

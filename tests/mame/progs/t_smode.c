@@ -15,16 +15,16 @@ int main()
 {
     int i;
 
-    m[0] = pofo_screen_mode(POFO_SCREEN_GET);
+    m[0] = pofo_screen_mode(POFO_QUERY);
     z[0] = pofo_screen_size();
     for (i = 0; i < 4; i++) {
         o[i + 1] = pofo_screen_mode(set[i]);
-        m[i + 1] = pofo_screen_mode(POFO_SCREEN_GET);
+        m[i + 1] = pofo_screen_mode(POFO_QUERY);
         z[i + 1] = pofo_screen_size();
     }
     x = pofo_screen_mode(3);
-    xm = pofo_screen_mode(POFO_SCREEN_GET);
-    pofo_gotoxy(0, 1);
+    xm = pofo_screen_mode(POFO_QUERY);
+    pofo_screen_goto(POFO_COORD(1, 0));
     for (i = 0; i < 5; i++) {
         tiny_fmt(t_line, "%s %d %d %ux%u", tag[i], o[i], m[i],
                  POFO_COORD_ROW(z[i]), POFO_COORD_COL(z[i]));

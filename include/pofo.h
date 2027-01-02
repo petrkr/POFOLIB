@@ -4,7 +4,9 @@
 /* Atari Portfolio ROM services (INT 60h/61h, see docs/INT60H.md).
    This header holds only the shared macros, enums and error codes; the
    functions are declared in pofo_screen.h, pofo_box.h, pofo_dialog.h,
-   pofo_menu.h and pofo_edit.h. */
+   pofo_menu.h, pofo_edit.h, pofo_gfx.h, pofo_pff.h, pofo_event.h,
+   pofo_rom.h, pofo_sound.h, pofo_disk.h and pofo_serial.h; the
+   non-ROM modules are in smartcable.h and tiny.h. */
 
 /* Library version (semver), the single source of truth; pofo.mk reads
    it into $(POFO_VERSION). POFO_VERSION is 0xMMmmpp for #if checks,
@@ -24,11 +26,19 @@
 #define POFO_HIGH_BYTE(value) ((unsigned char)((value) >> 8))
 #define POFO_LOW_BYTE(value) ((unsigned char)((value) & 0xff))
 
+#define POFO_QUERY -1    /* "query only" argument of get/set functions */
+
 /* Pack a row and column into the register layout used by INT 60h/AH=09h. */
 #define POFO_COORD(row, col) \
     ((((unsigned int)(row) & 0xff) << 8) | ((unsigned int)(col) & 0xff))
 #define POFO_COORD_ROW(coord) POFO_HIGH_BYTE(coord)
 #define POFO_COORD_COL(coord) POFO_LOW_BYTE(coord)
+
+/* The same packed position in x/y order (x = column, y = row); use
+   whichever order reads better, the value is identical. */
+#define POFO_XY(x, y) POFO_COORD(y, x)
+#define POFO_X(coord) POFO_COORD_COL(coord)
+#define POFO_Y(coord) POFO_COORD_ROW(coord)
 
 /* Bytes needed for a pofo_screen_save/restore buffer covering this
    inclusive top_left..bottom_right range (1 byte per cell). */
@@ -41,10 +51,9 @@ enum pofo_box_style {
     POFO_BOX_DOUBLE
 };
 
+/* Box styles: POFO_BOX_SINGLE / POFO_BOX_DOUBLE (enum pofo_box_style). */
 enum pofo_edit_box {
-    POFO_EDIT_NO_BOX = 0xff,
-    POFO_EDIT_BOX_SINGLE = 0,
-    POFO_EDIT_BOX_DOUBLE = 1
+    POFO_EDIT_NO_BOX = 0xff
 };
 
 enum pofo_edit_mode {

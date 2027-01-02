@@ -182,11 +182,11 @@ int main()
     /* line editor: lib code, SI = descriptor (compare with its own value) */
     evalue[0] = 0;
     probe_line_edit(POFO_COORD(2, 2), "Edit", "P:", evalue, 15, 30,
-                    POFO_EDIT_MODE_CLEAR_ON_ENTRY, POFO_EDIT_BOX_SINGLE, exit_keys);
+                    POFO_EDIT_MODE_CLEAR_ON_ENTRY, POFO_BOX_SINGLE, exit_keys);
     flags("01", pe_si, SENT_DI, pe_bp0, s, pe_si, pe_di, pe_bp, pe_ds, pe_es, pe_ss, s);
     pofo_screen_restore(T_AREA_TL, T_AREA_BR, area);
 
-    pofo_gotoxy(0, 1);
+    pofo_screen_goto(POFO_COORD(1, 0));
     tiny_con_puts(res);
     return 0;
 }

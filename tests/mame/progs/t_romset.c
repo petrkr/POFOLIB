@@ -20,40 +20,40 @@ int main()
 {
     int a, b, c, d, e;
 
-    a = pofo_rom_tick_speed(-1);
+    a = pofo_rom_tick_speed(POFO_QUERY);
     b = pofo_rom_tick_speed(a ^ 1);
-    c = pofo_rom_tick_speed(-1);
+    c = pofo_rom_tick_speed(POFO_QUERY);
     d = pofo_rom_tick_speed(a);
-    e = pofo_rom_tick_speed(-1);
+    e = pofo_rom_tick_speed(POFO_QUERY);
     pr("T", a, b, c, d, e, " ");
 
-    a = pofo_rom_refresh_state(-1);
+    a = pofo_rom_refresh_state(POFO_QUERY);
     b = pofo_rom_refresh_state(0x0101);
-    c = pofo_rom_refresh_state(-1);
+    c = pofo_rom_refresh_state(POFO_QUERY);
     d = pofo_rom_refresh_state(a);
-    e = pofo_rom_refresh_state(-1);
+    e = pofo_rom_refresh_state(POFO_QUERY);
     pr("F", a, b, c, d, e, "\r\n");
 
-    a = pofo_rom_space(-1);
+    a = pofo_rom_space(POFO_QUERY);
     b = pofo_rom_space(0x0101);
-    c = pofo_rom_space(-1);
+    c = pofo_rom_space(POFO_QUERY);
     d = pofo_rom_space(a);
-    e = pofo_rom_space(-1);
+    e = pofo_rom_space(POFO_QUERY);
     pr("M", a, b, c, d, e, " ");
 
-    a = pofo_rom_power(-1);
+    a = pofo_rom_power(POFO_QUERY);
     b = pofo_rom_power(2);
     c = pofo_rom_power(1);
     d = pofo_rom_power(0);
-    e = pofo_rom_power(-1);
+    e = pofo_rom_power(POFO_QUERY);
     pofo_rom_power(a);
     pr("P", a, b, c, d, e, "\r\n");
 
-    a = pofo_rom_language(-1);
+    a = pofo_rom_language(POFO_QUERY);
     b = pofo_rom_language(0x0203);
-    c = pofo_rom_language(-1);
+    c = pofo_rom_language(POFO_QUERY);
     d = pofo_rom_language(a);
-    e = pofo_rom_language(-1);
+    e = pofo_rom_language(POFO_QUERY);
     pr("L", a, b, c, d, e, " ");
     tiny_fmt(t_line, "A %u\r\n", pofo_rom_app());
     tiny_con_puts(t_line);

@@ -20,7 +20,7 @@
 
 /* Size of the box pofo_menu_show draws (computed here; INT 60h/AH=10h
    gets the width wrong when values are used, see docs/INT60H.md):
-   pofo_menu_getsize(top_left, text, values, bottom_right_out).
+   pofo_menu_size(top_left, text, values, bottom_right_out).
    text is title\0item1\0...\0\0; top_left uses POFO_COORD(). values
    is value1\0value2\0...\0\0, one per item (no title entry), each
    shown right of its item (e.g. the item's current setting); 0 for
@@ -33,11 +33,11 @@
    this is one menu, one call. Caller must still call
    pofo_screen_save/restore around pofo_menu_show - the ROM does not
    auto-restore the screen underneath (see docs/INT60H.md). */
-unsigned int pofo_menu_getsize();
+unsigned int pofo_menu_size();
 
 /* INT 60h/AH=0Fh Menu Handling, interactive (double-line box):
    pofo_menu_show(top_left, text, values, top_line, selected, rows).
-   text/values as in pofo_menu_getsize; top_line/selected is the
+   text/values as in pofo_menu_size; top_line/selected is the
    initial scroll position and highlighted item. rows (0-31) limits the
    visible height in rows including borders; 0 = no limit, which
    overflows past the display on the native 40x8 mode (see
@@ -46,7 +46,7 @@ unsigned int pofo_menu_getsize();
    POFO_COORD(top_line, selected_item). Afterwards the ROM leaves the
    menu box on screen, redrawn single-line ("inactive") - caller is
    responsible for pofo_screen_save/restore, same as
-   pofo_message_dialog, and for any submenu/nesting flow (the ROM has
+   pofo_dialog_message, and for any submenu/nesting flow (the ROM has
    none of its own). */
 int pofo_menu_show();
 

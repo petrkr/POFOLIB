@@ -389,7 +389,7 @@ int main()
         bad[9] = 1;
         bad[5] = 9;
         ok &= pofo_gfx_font(bad) != 0;
-        ok &= pofo_gfx_text_w("abc") == 18;
+        ok &= pofo_gfx_text_width("abc") == 18;
         ok &= pofo_gfx_line_pitch() == 9;
         pofo_gfx_clear(0);
         pofo_gfx_text(0, 0, "A", SET);
@@ -666,7 +666,7 @@ int main()
         }
     }
 
-    pofo_clear_screen();
+    pofo_screen_clear();
     tiny_fmt(buf, "GREF refs=%u\r\n", nref);
     tiny_con_puts(buf);
     if (first[0]) {

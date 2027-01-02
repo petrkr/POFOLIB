@@ -1,4 +1,4 @@
-/* Copy of src/edit/pofo_line_edit.c for t_probe.c: the push/pop of SI/DI is
+/* Copy of src/edit/pofo_edit_line.c for t_probe.c: the push/pop of SI/DI is
    removed, DI is loaded with a sentinel before INT 60h/AH=01h and SI/DI/BP/DS/
    ES/SS are recorded right after it (pe_*). Everything else is identical. */
 #include "pofo_edit.h"
@@ -41,7 +41,7 @@ extern pofo_edit_undelete();
 
 /* The descriptor lives in the data segment with its constant fields
    (title, getkey and undelete offsets) filled in by the linker; the
-   per-call fields and the segments are stored by pofo_line_edit(). */
+   per-call fields and the segments are stored by pofo_edit_line(). */
 #asm
     .data
 _pofo_edit_block:

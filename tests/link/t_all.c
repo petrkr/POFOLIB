@@ -25,37 +25,37 @@ int main()
 {
     unsigned int br;
 
-    pofo_clear_screen();
+    pofo_screen_clear();
     pofo_screen_cursor(POFO_CURSOR_BLOCK);
-    pofo_gotoxy(1, 2);
-    n = pofo_screen_cursor(POFO_SCREEN_GET);
-    n = pofo_screen_vpos(POFO_SCREEN_GET);
+    pofo_screen_goto(POFO_COORD(2, 1));
+    n = pofo_screen_cursor(POFO_QUERY);
+    n = pofo_screen_vpos(POFO_QUERY);
     pofo_screen_vmove(POFO_SCREEN_DOWN, 1);
-    pofo_refresh_screen();
+    pofo_screen_flush();
     pofo_screen_status_line(0, POFO_COORD(7, 0));
     n = pofo_screen_size();
     n = pofo_screen_mode(POFO_SCREEN_40X8);
     pofo_screen_save(POFO_COORD(0, 0), POFO_COORD(1, 9), save);
     pofo_screen_restore(POFO_COORD(0, 0), POFO_COORD(1, 9), save);
-    pofo_draw_box(POFO_COORD(0, 0), POFO_COORD(3, 9));
-    pofo_draw_box_ex(POFO_COORD(0, 0), POFO_COORD(3, 9), POFO_BOX_DOUBLE, 0);
-    pofo_message_dialog(POFO_COORD(1, 1), "text", "title");
-    pofo_error_dialog(POFO_COORD(1, 1), "error");
+    pofo_box_draw(POFO_COORD(0, 0), POFO_COORD(3, 9));
+    pofo_box_draw_ex(POFO_COORD(0, 0), POFO_COORD(3, 9), POFO_BOX_DOUBLE, 0);
+    pofo_dialog_message(POFO_COORD(1, 1), "text", "title");
+    pofo_dialog_error(POFO_COORD(1, 1), "error");
     br = pofo_dialog_extent(POFO_COORD(1, 1), "text", 0);
-    pofo_menu_getsize(POFO_COORD(0, 0), "Menu\0a\0b\0\0", 0, &br);
+    pofo_menu_size(POFO_COORD(0, 0), "Menu\0a\0b\0\0", 0, &br);
     pofo_menu_show(POFO_COORD(0, 0), "Menu\0a\0b\0\0", 0, 0, 0, 0);
     pofo_menu_draw(POFO_COORD(0, 0), "Menu\0a\0b\0\0", 0, 0, 0, 0);
-    pofo_line_edit(POFO_COORD(1, 1), "T", "P", value, 10, 12, POFO_EDIT_MODE_KEEP_ON_ENTRY,
-                   POFO_EDIT_BOX_SINGLE, exit_keys);
+    pofo_edit_line(POFO_COORD(1, 1), "T", "P", value, 10, 12, POFO_EDIT_MODE_KEEP_ON_ENTRY,
+                   POFO_BOX_SINGLE, exit_keys);
     n = pofo_rom_version(buf, sizeof(buf));
-    n = pofo_rom_int9_revector(-1);
+    n = pofo_rom_int9_revector(POFO_QUERY);
     n = pofo_rom_app();
     n = pofo_rom_bios_version(buf, sizeof(buf));
-    n = pofo_rom_tick_speed(-1);
-    n = pofo_rom_refresh_state(-1);
-    n = pofo_rom_space(-1);
-    n = pofo_rom_power(-1);
-    n = pofo_rom_language(-1);
+    n = pofo_rom_tick_speed(POFO_QUERY);
+    n = pofo_rom_refresh_state(POFO_QUERY);
+    n = pofo_rom_space(POFO_QUERY);
+    n = pofo_rom_power(POFO_QUERY);
+    n = pofo_rom_language(POFO_QUERY);
     pofo_rom_off();
     n = pofo_disk_size();
     n = pofo_disk_valid(0);
@@ -83,7 +83,7 @@ int main()
     pofo_gfx_rect(8, 8, 34, 24, POFO_GFX_SET);
     pofo_gfx_text(50, 10, "AB", POFO_GFX_SET);
     pofo_gfx_bitmap(100, 10, 4, 4, buf, 0, POFO_GFX_COPY);
-    n = pofo_gfx_text_w("AB");
+    n = pofo_gfx_text_width("AB");
     n = pofo_gfx_line_pitch();
     pofo_gfx_flush(0, 63);
     pofo_gfx_mode(0);
@@ -91,10 +91,10 @@ int main()
     n = pofo_event_init(POFO_EV_SCREEN_MODE, 0);
     n = pofo_event_done(POFO_EV_ALL);
 
-    pofo_sound_effect(POFO_SOUND_BEEP);
+    pofo_sound_effect(POFO_SOUND_EFFECT_BEEP);
     pofo_sound_tone(0x30, 10);
     pofo_sound_dial("123");
-    n = pofo_sound_state(POFO_SOUND_MUTE, -1);
+    n = pofo_sound_state(POFO_SOUND_STATE_MUTE, POFO_QUERY);
 
     n = tiny_str_len(buf);
     tiny_str_copy(buf, "abc");

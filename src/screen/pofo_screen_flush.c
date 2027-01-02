@@ -4,8 +4,8 @@
 
 #asm
     .text
-    export _pofo_refresh_screen
-_pofo_refresh_screen:
+    export _pofo_screen_flush
+_pofo_screen_flush:
     mov ah,#0x12
     int 0x61
     ret

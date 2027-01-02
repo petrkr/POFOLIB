@@ -14,5 +14,5 @@ def check_box(screen, top, left, bottom, right, style):
 
 def test_boxes(run_com):
     rows = run_com("TBOX")
-    check_box(rows, 1, 0, 4, 9, SINGLE)     # pofo_draw_box
-    check_box(rows, 1, 15, 4, 24, DOUBLE)   # pofo_draw_box_ex(..., DOUBLE, 0)
+    check_box(rows, 1, 0, 4, 9, SINGLE)     # pofo_box_draw
+    check_box(rows, 1, 15, 4, 24, DOUBLE)   # pofo_box_draw_ex(..., DOUBLE, 0)

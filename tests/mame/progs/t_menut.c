@@ -1,7 +1,7 @@
 /* Menus whose title (17 chars, ending in the case letter so each menu
    is told apart on screen) is longer than the items, each shown and closed
    with ESC: A items + values, B items only, C single item "A", D item
-   "A" with value "B". Prints the pofo_menu_getsize bottom-right of each:
+   "A" with value "B". Prints the pofo_menu_size bottom-right of each:
    "<case> <row> <col>". */
 #include "t_util.h"
 #include "pofo_menu.h"
@@ -24,11 +24,11 @@ int main()
 
     pofo_screen_save(T_AREA_TL, T_AREA_BR, area);
     for (i = 0; i < 4; i++) {
-        pofo_menu_getsize(POFO_COORD(1, 2), texts[i], values[i], &br[i]);
+        pofo_menu_size(POFO_COORD(1, 2), texts[i], values[i], &br[i]);
         pofo_menu_show(POFO_COORD(1, 2), texts[i], values[i], 0, 0, 0);
         pofo_screen_restore(T_AREA_TL, T_AREA_BR, area);
     }
-    pofo_gotoxy(0, 1);
+    pofo_screen_goto(POFO_COORD(1, 0));
     for (i = 0; i < 4; i++) {
         tiny_fmt(t_line, "%s %u %u\r\n", tag[i], POFO_COORD_ROW(br[i]),
                  POFO_COORD_COL(br[i]));

@@ -319,6 +319,6 @@ int main()
     }
     pofo_gfx_target(POFO_GFX_FRONT);
     pofo_gfx_mode(0);
-    pofo_clear_screen();
+    pofo_screen_clear();
     return 0;
 }

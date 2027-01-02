@@ -27,7 +27,7 @@ int main()
 
     t_getkey();
     mk_val = 1; mark();
-    pofo_sound_effect(POFO_SOUND_BEEP);
+    pofo_sound_effect(POFO_SOUND_EFFECT_BEEP);
     mk_val = 2; mark();
     t_getkey();
     mk_val = 3; mark();
@@ -37,12 +37,12 @@ int main()
     mk_val = 5; mark();
     pofo_sound_dial("123");
     mk_val = 6; mark();
-    for (w = POFO_SOUND_MUTE; w <= POFO_SOUND_DTMF; w++) {
-        a = pofo_sound_state(w, -1);
+    for (w = POFO_SOUND_STATE_MUTE; w <= POFO_SOUND_STATE_DTMF; w++) {
+        a = pofo_sound_state(w, POFO_QUERY);
         b = pofo_sound_state(w, a ^ 1);
-        c = pofo_sound_state(w, -1);
+        c = pofo_sound_state(w, POFO_QUERY);
         d = pofo_sound_state(w, a);
-        e = pofo_sound_state(w, -1);
+        e = pofo_sound_state(w, POFO_QUERY);
         tiny_fmt(t_line, "S%d %d %d %d %d %d\r\n", w, a, b, c, d, e);
         tiny_con_puts(t_line);
     }

@@ -13,47 +13,47 @@ int r5, r6, r7, r8, r9;
 #define S10 "0123456789"
 #define T93 S10 S10 S10 "\n" S10 S10 S10 "\n" S10 S10 S10 "0"
 #define T94 T93 "x"
-#define TL POFO_COORD(1, 2)
+#define TL 0x0102      /* POFO_COORD(1, 2); kept literal: the expanded call line would exceed the bcc preprocessor line limit */
 #define TL3 POFO_COORD(1, 14)   /* elsewhere: shows whether the error dialog erased itself */
 
 int main()
 {
     pofo_screen_save(T_AREA_TL, T_AREA_BR, area);
-    pofo_message_dialog(TL, "Hello", "Title");
+    pofo_dialog_message(TL, "Hello", "Title");
     e1 = pofo_dialog_extent(TL, "Hello", "Title");
     t_getkey();
     pofo_screen_restore(T_AREA_TL, T_AREA_BR, area);
 
-    pofo_error_dialog(TL, "Oops");              /* blocks, self-erasing */
+    pofo_dialog_error(TL, "Oops");              /* blocks, self-erasing */
     e2 = pofo_dialog_extent(TL, "Oops", 0);
 
-    pofo_message_dialog(TL3, "A\nB", "Ttl3");
+    pofo_dialog_message(TL3, "A\nB", "Ttl3");
     e3 = pofo_dialog_extent(TL3, "A\nB", "Ttl3");
     t_getkey();
     pofo_screen_restore(T_AREA_TL, T_AREA_BR, area);
 
-    pofo_message_dialog(TL, "L1\nLONGER LINE 2\nL3", "T4");   /* 3 lines */
+    pofo_dialog_message(TL, "L1\nLONGER LINE 2\nL3", "T4");   /* 3 lines */
     e4 = pofo_dialog_extent(TL, "L1\nLONGER LINE 2\nL3", "T4");
     t_getkey();
     pofo_screen_restore(T_AREA_TL, T_AREA_BR, area);
 
-    r5 = pofo_message_dialog(TL, T93, "");      /* exactly at the limit */
+    r5 = pofo_dialog_message(TL, T93, "");      /* exactly at the limit */
     t_getkey();
     pofo_screen_restore(T_AREA_TL, T_AREA_BR, area);
 
-    r6 = pofo_message_dialog(TL, T94, "");      /* one over */
-    r7 = pofo_message_dialog(TL, T93, "T");     /* title makes it one over */
-    r8 = pofo_error_dialog(TL, T94);            /* one over: returns at once */
-    pofo_gotoxy(0, 7);
+    r6 = pofo_dialog_message(TL, T94, "");      /* one over */
+    r7 = pofo_dialog_message(TL, T93, "T");     /* title makes it one over */
+    r8 = pofo_dialog_error(TL, T94);            /* one over: returns at once */
+    pofo_screen_goto(POFO_COORD(7, 0));
     tiny_con_puts("FAILS");
     t_getkey();
-    pofo_gotoxy(0, 7);
+    pofo_screen_goto(POFO_COORD(7, 0));
     tiny_con_puts("     ");
 
-    r9 = pofo_error_dialog(TL, T93);            /* at the limit, 3 lines */
+    r9 = pofo_dialog_error(TL, T93);            /* at the limit, 3 lines */
     pofo_screen_restore(T_AREA_TL, T_AREA_BR, area);
 
-    pofo_gotoxy(0, 1);
+    pofo_screen_goto(POFO_COORD(1, 0));
     tiny_fmt(t_line, "E1 %u %u\r\n", POFO_COORD_ROW(e1), POFO_COORD_COL(e1));
     tiny_con_puts(t_line);
     tiny_fmt(t_line, "E2 %u %u\r\n", POFO_COORD_ROW(e2), POFO_COORD_COL(e2));
